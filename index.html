@@ -4,62 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1e1e1e">
-  <title>La Finca | Acceso al POS</title>
+  <title>La Finca | Sistema POS — Nueva interfaz</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root{--cream:#e7dfd6;--terra:#b35a2e;--ink:#1e1e1e;--paper:#f7f4f0;--muted:#766e67;--line:#ded5cc}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:24px}
-    .shell{width:min(100%,440px)}.brand{text-align:center;margin-bottom:24px}.mark{width:58px;height:58px;border-radius:18px;background:var(--terra);color:white;display:grid;place-items:center;margin:0 auto 14px;font-weight:900;font-size:25px;letter-spacing:-2px}.brand h1{font-size:25px;margin:0;letter-spacing:-.7px}.brand p{color:var(--muted);margin:7px 0 0;font-size:13px}
-    .card{background:var(--paper);border:1px solid rgba(30,30,30,.07);border-radius:22px;padding:30px;box-shadow:0 18px 55px rgba(48,35,25,.10)}h2{font-size:21px;margin:0 0 7px}.sub{font-size:13px;color:var(--muted);margin:0 0 24px;line-height:1.5}
-    label{display:block;font-size:12px;font-weight:700;margin:16px 0 7px}input{width:100%;padding:14px 13px;border:1px solid var(--line);border-radius:11px;background:white;font:inherit;font-size:14px;outline:none}input:focus{border-color:var(--terra);box-shadow:0 0 0 3px rgba(179,90,46,.12)}
-    button{border:0;border-radius:11px;padding:14px 16px;font:inherit;font-size:14px;font-weight:750;cursor:pointer}.primary{width:100%;background:var(--terra);color:white;margin-top:22px}.primary:hover{filter:brightness(.94)}button:disabled{opacity:.6;cursor:wait}.link{background:none;color:var(--terra);padding:10px 0;font-size:12px}.row{display:flex;justify-content:space-between;align-items:center}.message{display:none;margin-top:15px;padding:12px;border-radius:10px;font-size:13px;line-height:1.45}.error{display:block;background:#fce9e5;color:#8c2e1a}.success{display:block;background:#e8f2e9;color:#285b35}.hidden{display:none!important}.foot{text-align:center;color:var(--muted);font-size:11px;margin:18px 0}.panel{width:min(100%,1100px)}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.pill{background:#eee5dc;border-radius:99px;padding:7px 11px;font-size:11px;font-weight:700;color:#69402c}.welcome{font-size:13px;color:var(--muted);margin-top:5px}.tile{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}.tile h3{font-size:16px;margin:0 0 7px}.tile p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}.secondary{background:#eee5dc;color:var(--ink);margin-top:14px}.small{font-size:12px;color:var(--muted);line-height:1.5}.logout{background:var(--ink);color:white;padding:10px 13px;font-size:12px}
-  
-    .module-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-    .module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
-    .module-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
-    .module-card h3{font-size:15px;margin:0 0 12px}
-    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-    .stat{background:#f1eae3;border-radius:12px;padding:13px}
-    .stat span{display:block;color:var(--muted);font-size:11px}
-    .stat strong{display:block;font-size:19px;margin-top:5px}
-    .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-    .field-grid label{margin-top:10px}
-    .field-grid input,.field-grid select,.receipt-tools select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;font:inherit;font-size:13px}
-    .action-btn{background:var(--terra);color:white;padding:10px 13px;font-size:12px}
-    .soft-btn{background:#eee5dc;color:var(--ink);padding:9px 11px;font-size:12px}
-    .table-wrap{overflow:auto;margin-top:12px}
-    table{width:100%;border-collapse:collapse;font-size:12px;min-width:540px}
-    th,td{text-align:left;padding:10px 9px;border-bottom:1px solid #eee7e0;vertical-align:middle}
-    th{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-    .status{display:inline-block;border-radius:99px;padding:5px 8px;background:#f4e9dd;color:#80502f;font-size:10px;font-weight:800}
-    .status.paid{background:#e7f1e7;color:#32633a}
-    .status.overdue{background:#fbe8e4;color:#963e2c}
-    .inline-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-    .inline-form input,.inline-form select{padding:9px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:12px;min-width:120px}
-    .hint{font-size:11px;color:var(--muted);line-height:1.45}
-    @media(max-width:720px){.module-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.field-grid{grid-template-columns:1fr}.card{padding:20px}.top{align-items:flex-start}}
+:root{--bg:#f2f0ec;--card:#fff;--ink:#1d2420;--mut:#7b837d;--line:#e6e3dd;--brand:#b35a2e;--brand-d:#93431f;--soft:#f8eee8;--side:#1f2a24;--ok:#2f8060;--bad:#c0452f;--sw:250px;--r:14px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;font-weight:700;padding:10px 14px;transition:.15s}button:disabled{opacity:.6;cursor:wait}input,select,textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid #dcd9d2;border-radius:10px;background:#fff;font:inherit;font-size:14px;color:var(--ink)}input:focus,select:focus{outline:3px solid rgba(179,90,46,.15);border-color:var(--brand)}label{display:block;font-size:11px;font-weight:700;color:#5f685f;margin:12px 0 5px;text-transform:uppercase;letter-spacing:.04em}h2,h3{margin:0}.hidden{display:none!important}.hint,.small{font-size:12px;color:var(--mut)}.message{display:none;margin-top:12px;padding:11px 13px;border-radius:10px;font-size:13px}.message.error,.error{display:block;background:#fdeceb;color:#8c2e1a}.message.success,.success{display:block;background:#e8f4ec;color:#225c3a}
+.shell{min-height:100vh}.brand{display:none}body:has(#loginView:not(.hidden)){background:linear-gradient(160deg,#1f2a24 0 42%,var(--bg) 42%)}body:has(#loginView:not(.hidden)) .brand{display:block;text-align:center;padding:9vh 20px 22px;color:#fff}.brand img{width:92px;height:92px;object-fit:contain;background:#fff;border-radius:24px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.3)}.brand h1{margin:14px 0 2px;font-size:26px;letter-spacing:3px}.brand p{margin:0;color:#b9c4bb;font-size:12px}#loginView{width:min(100% - 28px,420px);margin:0 auto;background:#fff;border-radius:20px;padding:28px;box-shadow:0 20px 60px rgba(20,30,24,.18)}#loginView h2{font-size:22px}.sub{color:var(--mut);margin:4px 0 8px}.primary,.action-btn{background:var(--brand);color:#fff}.primary:hover,.action-btn:hover{background:var(--brand-d)}.primary{width:100%;margin-top:20px;min-height:48px}.link{background:none;color:var(--brand);padding:10px 0;font-size:12px}.soft-btn,.secondary{background:#f4f2ee;color:#3e463f;border:1px solid var(--line)}.foot{text-align:center;color:var(--mut);font-size:11px;padding:16px}
+#appView{padding:92px 28px 40px calc(var(--sw) + 28px)}.top{position:fixed;inset:0 0 auto var(--sw);height:68px;z-index:25;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff;border-bottom:1px solid var(--line)}.top h2{font-size:17px;display:flex;align-items:center;gap:10px}.top h2:before{content:"";width:4px;height:22px;border-radius:4px;background:var(--brand)}.welcome{font-size:12px;color:var(--mut)}.logout{background:#f4f2ee;color:#3e463f;border:1px solid var(--line)}
+.workspace-nav{position:fixed;z-index:30;inset:0 auto 0 0;width:var(--sw);padding:18px 14px;background:var(--side);display:flex;flex-direction:column;gap:4px;overflow-y:auto}.nav-logo{display:flex;align-items:center;gap:11px;padding:4px 8px 20px;color:#fff}.nav-logo img{width:42px;height:42px;border-radius:12px;background:#fff;object-fit:contain;padding:3px}.nav-logo b{display:block;letter-spacing:2px;font-size:16px}.nav-logo small{font-size:9px;color:#9fb0a4;letter-spacing:.8px}.nav-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:#c3cec6;padding:11px 12px;font-size:13px;font-weight:600;min-height:44px}.nav-btn i{font-style:normal;width:20px;text-align:center;opacity:.85}.nav-btn:hover{background:#2c3a32;color:#fff}.nav-btn.active{background:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(179,90,46,.3)}
+.workspace-view{margin:0 0 22px}.module-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--line)}.module-head h3{font-size:24px;font-weight:800;letter-spacing:-.6px}.module-card,.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 3px 12px rgba(29,43,32,.04)}.workspace-view.tile,#receiptTile,#supplierModule{background:transparent;border:0;box-shadow:none;padding:0}#memberTile,#setupTile{margin-bottom:18px}.module-card h3,.tile h3{font-size:14px;margin-bottom:10px}.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 18px}.stat{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;min-height:98px}.stat:after{content:"";position:absolute;right:-18px;top:-24px;width:80px;height:80px;border-radius:50%;background:var(--soft)}.stat span{position:relative;z-index:1;font-size:11px;font-weight:700;color:var(--mut)}.stat strong{position:relative;z-index:1;display:block;font-size:25px;margin-top:10px;letter-spacing:-1px}.quick-actions{display:flex;gap:8px;flex-wrap:wrap}.inline-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.inline-form>*{flex:1 1 150px;width:auto}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}th{background:#f8f7f4;color:#7b837d;font-size:10px;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:12px}td{padding:12px;border-bottom:1px solid #eeece7;vertical-align:middle}tr:last-child td{border-bottom:0}.status{display:inline-block;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800;background:#fff2e9;color:#9a4d27}.status.paid{background:#e8f4ec;color:#2f7454}.status.overdue{background:#fdeceb;color:var(--bad)}
+#posView>.module-grid{grid-template-columns:minmax(0,1.6fr) minmax(340px,.85fr);align-items:start}#posSearch{min-height:52px;font-size:15px;border-radius:14px;background:#faf9f6}#posView .table-wrap{border:0;background:transparent;overflow:visible}#posView table,#posView tbody{display:block;min-width:0}#posView thead{display:none}#posProductRows{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}#posProductRows tr{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;position:relative;min-height:150px;transition:.15s}#posProductRows tr:hover{border-color:var(--brand);box-shadow:0 8px 20px rgba(179,90,46,.14);transform:translateY(-2px)}#posProductRows td{display:block;padding:0;border:0}#posProductRows td:nth-child(1){flex:1;font-size:13px;line-height:1.3}#posProductRows td:nth-child(2){font-size:17px;font-weight:800;color:var(--brand)}#posProductRows td:nth-child(3){font-size:11px;color:var(--mut)}#posProductRows td:nth-child(3):before{content:"Existencia: "}#posProductRows td:nth-child(4) button{width:100%;margin-top:6px}#posView>.module-grid>.module-card:last-child{position:sticky;top:84px;border-color:#ead9cf;box-shadow:0 10px 30px rgba(64,43,30,.08)}.cart-rows{min-height:160px;max-height:38vh;overflow:auto}.cart-line{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:11px 2px;border-bottom:1px solid #eeece7;font-size:13px}.cart-line input{width:84px!important;min-height:36px!important;padding:6px!important}.cart-line button{background:#f8eee8;color:#8a4b2b;padding:7px 10px;font-size:12px}.checkout-total{display:flex;justify-content:space-between;align-items:center;border-top:2px dashed var(--line);margin-top:12px;padding:16px 0}.checkout-total span{font-weight:700;color:var(--mut)}.checkout-total strong{font-size:32px;color:var(--brand);letter-spacing:-1.2px}.full-btn{width:100%;min-height:54px;font-size:15px;margin-top:14px}#receiptTile>h3,#supplierModule h3{font-size:22px}.receipt-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.receipt-tools>*{flex:1 1 160px;width:auto}.receipt-btn{background:var(--brand);color:#fff;padding:8px 12px}
+@media(max-width:900px){:root{--sw:210px}#appView{padding-left:calc(var(--sw) + 18px);padding-right:18px}.top{padding:0 18px}#posView>.module-grid{grid-template-columns:1fr}#posView>.module-grid>.module-card:last-child{position:static}}
+@media(max-width:700px){:root{--sw:0px}#appView{padding:80px 12px 96px}.top{height:58px;padding:0 14px}.top h2{font-size:15px}.welcome{display:none}.workspace-nav{inset:auto 0 0 0;width:100%;height:72px;flex-direction:row;gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));overflow-x:auto;overflow-y:hidden;box-shadow:0 -6px 20px rgba(0,0,0,.18)}.nav-logo{display:none}.nav-btn{flex:0 0 74px;flex-direction:column;justify-content:center;gap:3px;padding:6px 4px;font-size:10px;text-align:center;min-height:0}.nav-btn i{font-size:19px}.module-head h3{font-size:20px}.module-grid,.field-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:14px;min-height:88px}.stat strong{font-size:20px}#posProductRows{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#posProductRows tr{min-height:130px;padding:11px}.module-card,.tile{padding:14px}#posView>.module-grid{display:flex;flex-direction:column}input,select{font-size:16px}}
 
-
-    body{display:block;padding:24px}.shell{width:min(100%,1320px);margin:0 auto}.panel{width:100%}
-    .workspace-nav{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 8px;padding:10px;background:#f0e9e2;border:1px solid var(--line);border-radius:14px}
-    .nav-btn{padding:10px 12px;background:transparent;color:#51463d;font-size:12px;border-radius:9px}
-    .nav-btn.active{background:var(--ink);color:white}.workspace-view{margin-top:14px}
-    .dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
-    .quick-actions{display:flex;gap:8px;flex-wrap:wrap}.quick-actions button{margin:0}
-    .cart-rows{max-height:300px;overflow:auto}.cart-line{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #eee7e0;font-size:12px}
-    .cart-line button{padding:5px 8px;background:#f3e8df;color:#5a3320}.checkout-total{display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-size:14px}.checkout-total strong{font-size:23px}
-    .full-btn{width:100%;margin-top:14px}.workspace-view input,.workspace-view select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;font:inherit;font-size:13px}
-    .workspace-view button{font-size:12px}.workspace-view .action-btn{background:var(--terra);color:white}.workspace-view .soft-btn{background:#eee5dc;color:var(--ink)}
-    .workspace-view .field-grid label{margin-top:10px}.workspace-view .module-card{overflow:hidden}
-    .table-wrap table{min-width:620px}.nav-btn:focus,.workspace-view button:focus{outline:2px solid var(--terra);outline-offset:2px}
-    @media(max-width:720px){body{padding:12px}.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-nav{gap:4px}.nav-btn{padding:8px;font-size:11px}.cart-line{grid-template-columns:1fr auto}.cart-line>*:last-child{grid-column:2}}
-
-  </style>
+</style>
 </head>
 <body>
   <main class="shell">
     <header class="brand">
-      <div class="mark">LF</div>
+      <img src="logo.png" alt="La Finca">
       <h1>LA FINCA</h1>
       <p>Materiales para la Construcción · Sistema POS</p>
     </header>
@@ -80,7 +44,7 @@
 
     <section class="card panel hidden" id="appView">
       <div class="top">
-        <div><h2>Panel de acceso</h2><div class="welcome" id="userLabel"></div></div>
+        <div><h2>Centro de operaciones</h2><div class="welcome" id="userLabel"></div></div>
         <button class="logout" id="logoutBtn" type="button">Cerrar sesión</button>
       </div>
       <div class="tile hidden" id="setupTile">
@@ -94,20 +58,21 @@
         <p class="small" style="margin-top:10px">Centro de operaciones de La Finca. Selecciona un módulo para trabajar.</p>
       </div>
       <nav class="workspace-nav hidden" id="workspaceNav" aria-label="Módulos del POS">
-        <button class="nav-btn active" data-view="dashboardView">Inicio</button>
-        <button class="nav-btn" data-view="posView">Punto de venta</button>
-        <button class="nav-btn" data-view="productsView">Productos</button>
-        <button class="nav-btn" data-view="purchasesView">Compras</button>
-        <button class="nav-btn" data-view="customersView">Clientes y crédito</button>
-        <button class="nav-btn" data-view="cashView">Caja</button>
-        <button class="nav-btn" data-view="expensesView">Gastos</button>
-        <button class="nav-btn" data-view="deliveriesView">Entregas</button>
-        <button class="nav-btn" data-view="webView">Catálogo web</button>
-        <button class="nav-btn" data-view="reportsView">Reportes</button>
-        <button class="nav-btn" data-view="teamView">Empleados</button>
-        <button class="nav-btn" data-view="auditView">Bitácora</button>
-        <button class="nav-btn" data-view="supplierModule">Proveedores</button>
-        <button class="nav-btn" data-view="receiptTile">Historial de ventas</button>
+        <div class="nav-logo"><img src="logo.png" alt=""><div><b>LA FINCA</b><small>MATERIALES PARA CONSTRUCCIÓN</small></div></div>
+        <button class="nav-btn active" data-view="dashboardView"><i>⌂</i>Inicio</button>
+        <button class="nav-btn" data-view="posView"><i>▣</i>Punto de venta</button>
+        <button class="nav-btn" data-view="productsView"><i>▦</i>Productos</button>
+        <button class="nav-btn" data-view="purchasesView"><i>⇩</i>Compras</button>
+        <button class="nav-btn" data-view="customersView"><i>♙</i>Clientes y crédito</button>
+        <button class="nav-btn" data-view="cashView"><i>▤</i>Caja</button>
+        <button class="nav-btn" data-view="expensesView"><i>↗</i>Gastos</button>
+        <button class="nav-btn" data-view="deliveriesView"><i>▱</i>Entregas</button>
+        <button class="nav-btn" data-view="webView"><i>◉</i>Catálogo web</button>
+        <button class="nav-btn" data-view="reportsView"><i>▥</i>Reportes</button>
+        <button class="nav-btn" data-view="teamView"><i>♧</i>Empleados</button>
+        <button class="nav-btn" data-view="auditView"><i>☷</i>Bitácora</button>
+        <button class="nav-btn" data-view="supplierModule"><i>⚒</i>Proveedores</button>
+        <button class="nav-btn" data-view="receiptTile"><i>▧</i>Historial de ventas</button>
       </nav>
       <section class="workspace-view tile" id="dashboardView">
         <div class="module-head"><div><h3>Resumen del negocio</h3><p class="hint">Indicadores de ventas, inventario, caja y compromisos.</p></div><button class="soft-btn" id="refreshDashboard">Actualizar</button></div>
@@ -135,7 +100,7 @@
           <div class="module-card">
             <h3>Carrito</h3><div id="cartRows" class="cart-rows"><p class="hint">Agrega productos para comenzar.</p></div>
             <div class="field-grid"><div><label for="posCustomer">Cliente</label><select id="posCustomer"><option value="">Público general</option></select></div><div><label for="posTaxMode">IVA</label><select id="posTaxMode"><option value="included">Incluido</option><option value="additional">Agregar IVA</option></select></div><div><label for="posDiscount">Descuento ($)</label><input id="posDiscount" type="number" min="0" step=".01" value="0"></div><div><label for="posPaymentMethod">Forma de pago</label><select id="posPaymentMethod"><option value="cash">Efectivo</option><option value="card">Tarjeta</option><option value="transfer">Transferencia</option><option value="other">Otro</option></select></div></div>
-            <div class="checkout-total"><span>Total estimado</span><strong id="posTotal">$0.00</strong></div>
+            <div class="checkout-total"><span>Total</span><strong id="posTotal">$0.00</strong></div>
             <label for="posPaid">Importe recibido</label><input id="posPaid" type="number" min="0" step=".01" placeholder="Importe recibido">
             <button class="action-btn full-btn" id="checkoutBtn" type="button">Cobrar e imprimir ticket</button><div id="posMessage" class="message" role="status"></div>
           </div>
@@ -206,7 +171,7 @@
 
       <section class="workspace-view tile hidden" id="webView">
         <div class="module-head"><div><h3>Catálogo de la página web</h3><p class="hint">Controla publicaciones, precios web, fotografías y disponibilidad.</p></div><button class="soft-btn" id="reloadWeb">Actualizar</button></div>
-        <div class="module-card"><form id="webSettingsForm"><div class="field-grid"><div><label for="webEnabled">Tienda visible</label><select id="webEnabled"><option value="true">Activada</option><option value="false">Desactivada</option></select></div><div><label for="webPriceMode">Precio mostrado</label><select id="webPriceMode"><option value="product">Precio normal</option><option value="web">Precio web</option></select></div><div><label for="webTitle">Título de tienda</label><input id="webTitle"></div><div><label for="webPhone">Teléfono público</label><input id="webPhone"></div></div><label for="webDescription">Descripción</label><input id="webDescription"><button class="action-btn">Guardar configuración web</button></form></div>
+        <div class="module-card"><form id="webSettingsForm"><div class="field-grid"><div><label for="webEnabled">Tienda visible</label><select id="webEnabled"><option value="true">Activada</option><option value="false">Desactivada</option></select></div><div><label for="webPriceMode">Precio mostrado</label><select id="webPriceMode"><option value="same">Mismos precios del POS</option><option value="special">Precios especiales para la web</option></select></div><div><label for="webTitle">Título de tienda</label><input id="webTitle"></div><div><label for="webPhone">Teléfono público</label><input id="webPhone"></div></div><label for="webDescription">Descripción</label><input id="webDescription"><button class="action-btn">Guardar configuración web</button></form></div>
         <div class="module-card" style="margin-top:14px"><h3>Productos publicados</h3><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Precio POS</th><th>Precio web</th><th>Imagen URL</th><th>Publicado</th><th>Orden</th><th></th></tr></thead><tbody id="webProductRows"></tbody></table></div><div id="webMessage" class="message" role="status"></div></div>
       </section>
 
@@ -603,7 +568,7 @@
       db.from("store_settings").select("web_enabled,web_storefront_title,web_storefront_description,web_contact_phone,web_price_mode").eq("store_id",activeStoreId).single(),
       db.from("products").select("id,name,price,web_price,web_image_url,web_published,web_sort_order").eq("store_id",activeStoreId).eq("active",true).order("name")
     ]);
-    if(!settings.error){const x=settings.data;$("webEnabled").value=String(x.web_enabled);$("webPriceMode").value=x.web_price_mode||"product";$("webTitle").value=x.web_storefront_title||"La Finca";$("webPhone").value=x.web_contact_phone||"6421128745";$("webDescription").value=x.web_storefront_description||"";}
+    if(!settings.error){const x=settings.data;$("webEnabled").value=String(x.web_enabled);$("webPriceMode").value=x.web_price_mode||"same";$("webTitle").value=x.web_storefront_title||"La Finca";$("webPhone").value=x.web_contact_phone||"6421128745";$("webDescription").value=x.web_storefront_description||"";}
     if(!products.error){$("webProductRows").innerHTML=(products.data||[]).map(x=>`<tr><td>${safe(x.name)}</td><td>${money(x.price)}</td><td><input data-web-price="${safe(x.id)}" type="number" min="0" step=".01" value="${x.web_price??""}" placeholder="Usar precio POS"></td><td><input data-web-image="${safe(x.id)}" value="${safe(x.web_image_url||"")}" placeholder="https://…"></td><td><input data-web-published="${safe(x.id)}" type="checkbox" ${x.web_published?"checked":""}></td><td><input data-web-order="${safe(x.id)}" type="number" value="${x.web_sort_order||0}" style="width:70px"></td><td><button class="soft-btn" data-save-web="${safe(x.id)}">Guardar</button></td></tr>`).join("")||'<tr><td colspan="7">No hay productos.</td></tr>';}
   }
   async function loadTeam(){
