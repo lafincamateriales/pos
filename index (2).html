@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e1e1e">
+  <title>La Finca | Acceso al POS</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--cream:#e7dfd6;--terra:#b35a2e;--ink:#1e1e1e;--paper:#f7f4f0;--muted:#766e67;--line:#ded5cc}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:24px}
+    .shell{width:min(100%,440px)}.brand{text-align:center;margin-bottom:24px}.mark{width:58px;height:58px;border-radius:18px;background:var(--terra);color:white;display:grid;place-items:center;margin:0 auto 14px;font-weight:900;font-size:25px;letter-spacing:-2px}.brand h1{font-size:25px;margin:0;letter-spacing:-.7px}.brand p{color:var(--muted);margin:7px 0 0;font-size:13px}
+    .card{background:var(--paper);border:1px solid rgba(30,30,30,.07);border-radius:22px;padding:30px;box-shadow:0 18px 55px rgba(48,35,25,.10)}h2{font-size:21px;margin:0 0 7px}.sub{font-size:13px;color:var(--muted);margin:0 0 24px;line-height:1.5}
+    label{display:block;font-size:12px;font-weight:700;margin:16px 0 7px}input{width:100%;padding:14px 13px;border:1px solid var(--line);border-radius:11px;background:white;font:inherit;font-size:14px;outline:none}input:focus{border-color:var(--terra);box-shadow:0 0 0 3px rgba(179,90,46,.12)}
+    button{border:0;border-radius:11px;padding:14px 16px;font:inherit;font-size:14px;font-weight:750;cursor:pointer}.primary{width:100%;background:var(--terra);color:white;margin-top:22px}.primary:hover{filter:brightness(.94)}button:disabled{opacity:.6;cursor:wait}.link{background:none;color:var(--terra);padding:10px 0;font-size:12px}.row{display:flex;justify-content:space-between;align-items:center}.message{display:none;margin-top:15px;padding:12px;border-radius:10px;font-size:13px;line-height:1.45}.error{display:block;background:#fce9e5;color:#8c2e1a}.success{display:block;background:#e8f2e9;color:#285b35}.hidden{display:none!important}.foot{text-align:center;color:var(--muted);font-size:11px;margin:18px 0}.panel{width:min(100%,1100px)}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.pill{background:#eee5dc;border-radius:99px;padding:7px 11px;font-size:11px;font-weight:700;color:#69402c}.welcome{font-size:13px;color:var(--muted);margin-top:5px}.tile{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}.tile h3{font-size:16px;margin:0 0 7px}.tile p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}.secondary{background:#eee5dc;color:var(--ink);margin-top:14px}.small{font-size:12px;color:var(--muted);line-height:1.5}.logout{background:var(--ink);color:white;padding:10px 13px;font-size:12px}
+  
+    .module-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+    .module-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+    .module-card h3{font-size:15px;margin:0 0 12px}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+    .stat{background:#f1eae3;border-radius:12px;padding:13px}
+    .stat span{display:block;color:var(--muted);font-size:11px}
+    .stat strong{display:block;font-size:19px;margin-top:5px}
+    .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+    .field-grid label{margin-top:10px}
+    .field-grid input,.field-grid select,.receipt-tools select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;font:inherit;font-size:13px}
+    .action-btn{background:var(--terra);color:white;padding:10px 13px;font-size:12px}
+    .soft-btn{background:#eee5dc;color:var(--ink);padding:9px 11px;font-size:12px}
+    .table-wrap{overflow:auto;margin-top:12px}
+    table{width:100%;border-collapse:collapse;font-size:12px;min-width:540px}
+    th,td{text-align:left;padding:10px 9px;border-bottom:1px solid #eee7e0;vertical-align:middle}
+    th{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+    .status{display:inline-block;border-radius:99px;padding:5px 8px;background:#f4e9dd;color:#80502f;font-size:10px;font-weight:800}
+    .status.paid{background:#e7f1e7;color:#32633a}
+    .status.overdue{background:#fbe8e4;color:#963e2c}
+    .inline-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .inline-form input,.inline-form select{padding:9px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:12px;min-width:120px}
+    .hint{font-size:11px;color:var(--muted);line-height:1.45}
+    @media(max-width:720px){.module-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.field-grid{grid-template-columns:1fr}.card{padding:20px}.top{align-items:flex-start}}
+
+
+    body{display:block;padding:24px}.shell{width:min(100%,1320px);margin:0 auto}.panel{width:100%}
+    .workspace-nav{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 8px;padding:10px;background:#f0e9e2;border:1px solid var(--line);border-radius:14px}
+    .nav-btn{padding:10px 12px;background:transparent;color:#51463d;font-size:12px;border-radius:9px}
+    .nav-btn.active{background:var(--ink);color:white}.workspace-view{margin-top:14px}
+    .dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .quick-actions{display:flex;gap:8px;flex-wrap:wrap}.quick-actions button{margin:0}
+    .cart-rows{max-height:300px;overflow:auto}.cart-line{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #eee7e0;font-size:12px}
+    .cart-line button{padding:5px 8px;background:#f3e8df;color:#5a3320}.checkout-total{display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-size:14px}.checkout-total strong{font-size:23px}
+    .full-btn{width:100%;margin-top:14px}.workspace-view input,.workspace-view select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;font:inherit;font-size:13px}
+    .workspace-view button{font-size:12px}.workspace-view .action-btn{background:var(--terra);color:white}.workspace-view .soft-btn{background:#eee5dc;color:var(--ink)}
+    .workspace-view .field-grid label{margin-top:10px}.workspace-view .module-card{overflow:hidden}
+    .table-wrap table{min-width:620px}.nav-btn:focus,.workspace-view button:focus{outline:2px solid var(--terra);outline-offset:2px}
+    @media(max-width:720px){body{padding:12px}.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-nav{gap:4px}.nav-btn{padding:8px;font-size:11px}.cart-line{grid-template-columns:1fr auto}.cart-line>*:last-child{grid-column:2}}
+
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="mark">LF</div>
+      <h1>LA FINCA</h1>
+      <p>Materiales para la Construcción · Sistema POS</p>
+    </header>
+
+    <section class="card" id="loginView">
+      <h2>Bienvenido</h2>
+      <p class="sub">Inicia sesión para administrar tu negocio.</p>
+      <form id="loginForm">
+        <label for="email">Correo electrónico</label>
+        <input id="email" type="email" autocomplete="username" placeholder="tu@correo.com" required>
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+        <button class="primary" id="loginBtn" type="submit">Iniciar sesión</button>
+      </form>
+      <div class="row"><button class="link" id="forgotBtn" type="button">¿Olvidaste tu contraseña?</button></div>
+      <div id="loginMessage" class="message" role="status"></div>
+    </section>
+
+    <section class="card panel hidden" id="appView">
+      <div class="top">
+        <div><h2>Panel de acceso</h2><div class="welcome" id="userLabel"></div></div>
+        <button class="logout" id="logoutBtn" type="button">Cerrar sesión</button>
+      </div>
+      <div class="tile hidden" id="setupTile">
+        <h3>Configurar sucursal</h3>
+        <p>Tu cuenta inició sesión, pero todavía no aparece vinculada a una sucursal. Usa este botón para crear La Finca y asignarte el rol de propietario.</p>
+        <button class="primary" id="initBtn" type="button">Crear sucursal y activar propietario</button>
+      </div>
+      <div class="tile hidden" id="memberTile">
+        <h3 id="storeName">Sucursal</h3>
+        <p id="memberInfo"></p>
+        <p class="small" style="margin-top:10px">Centro de operaciones de La Finca. Selecciona un módulo para trabajar.</p>
+      </div>
+      <nav class="workspace-nav hidden" id="workspaceNav" aria-label="Módulos del POS">
+        <button class="nav-btn active" data-view="dashboardView">Inicio</button>
+        <button class="nav-btn" data-view="posView">Punto de venta</button>
+        <button class="nav-btn" data-view="productsView">Productos</button>
+        <button class="nav-btn" data-view="purchasesView">Compras</button>
+        <button class="nav-btn" data-view="customersView">Clientes y crédito</button>
+        <button class="nav-btn" data-view="cashView">Caja</button>
+        <button class="nav-btn" data-view="expensesView">Gastos</button>
+        <button class="nav-btn" data-view="deliveriesView">Entregas</button>
+        <button class="nav-btn" data-view="webView">Catálogo web</button>
+        <button class="nav-btn" data-view="reportsView">Reportes</button>
+        <button class="nav-btn" data-view="teamView">Empleados</button>
+        <button class="nav-btn" data-view="auditView">Bitácora</button>
+        <button class="nav-btn" data-view="supplierModule">Proveedores</button>
+        <button class="nav-btn" data-view="receiptTile">Historial de ventas</button>
+      </nav>
+      <section class="workspace-view tile" id="dashboardView">
+        <div class="module-head"><div><h3>Resumen del negocio</h3><p class="hint">Indicadores de ventas, inventario, caja y compromisos.</p></div><button class="soft-btn" id="refreshDashboard">Actualizar</button></div>
+        <div class="stats dashboard-stats">
+          <div class="stat"><span>Ventas de hoy</span><strong id="dashSalesToday">$0.00</strong></div>
+          <div class="stat"><span>Ventas del mes</span><strong id="dashSalesMonth">$0.00</strong></div>
+          <div class="stat"><span>Ganancia bruta estimada</span><strong id="dashGrossProfit">$0.00</strong></div>
+          <div class="stat"><span>Productos con bajo inventario</span><strong id="dashLowStock">0</strong></div>
+          <div class="stat"><span>Cuentas por cobrar</span><strong id="dashReceivable">$0.00</strong></div>
+          <div class="stat"><span>Gastos del mes</span><strong id="dashExpenses">$0.00</strong></div>
+        </div>
+        <div class="module-grid">
+          <div class="module-card"><h3>Accesos rápidos</h3><div class="quick-actions"><button class="action-btn" data-go="posView">Nueva venta</button><button class="soft-btn" data-go="productsView">Agregar producto</button><button class="soft-btn" data-go="purchasesView">Registrar compra</button><button class="soft-btn" data-go="cashView">Abrir / cerrar caja</button></div></div>
+          <div class="module-card"><h3>Alertas de inventario</h3><div id="lowStockList" class="hint">Cargando inventario…</div></div>
+        </div>
+      </section>
+
+      <section class="workspace-view tile hidden" id="posView">
+        <div class="module-head"><div><h3>Punto de venta</h3><p class="hint">Busca o escanea un código, agrega artículos y cobra.</p></div><span class="status" id="cashStatus">Caja no verificada</span></div>
+        <div class="module-grid">
+          <div class="module-card">
+            <label for="posSearch">Buscar producto / código de barras</label><input id="posSearch" placeholder="Nombre, SKU o código…" autocomplete="off">
+            <div class="table-wrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Existencia</th><th></th></tr></thead><tbody id="posProductRows"></tbody></table></div>
+          </div>
+          <div class="module-card">
+            <h3>Carrito</h3><div id="cartRows" class="cart-rows"><p class="hint">Agrega productos para comenzar.</p></div>
+            <div class="field-grid"><div><label for="posCustomer">Cliente</label><select id="posCustomer"><option value="">Público general</option></select></div><div><label for="posTaxMode">IVA</label><select id="posTaxMode"><option value="included">Incluido</option><option value="additional">Agregar IVA</option></select></div><div><label for="posDiscount">Descuento ($)</label><input id="posDiscount" type="number" min="0" step=".01" value="0"></div><div><label for="posPaymentMethod">Forma de pago</label><select id="posPaymentMethod"><option value="cash">Efectivo</option><option value="card">Tarjeta</option><option value="transfer">Transferencia</option><option value="other">Otro</option></select></div></div>
+            <div class="checkout-total"><span>Total estimado</span><strong id="posTotal">$0.00</strong></div>
+            <label for="posPaid">Importe recibido</label><input id="posPaid" type="number" min="0" step=".01" placeholder="Importe recibido">
+            <button class="action-btn full-btn" id="checkoutBtn" type="button">Cobrar e imprimir ticket</button><div id="posMessage" class="message" role="status"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace-view tile hidden" id="productsView">
+        <div class="module-head"><div><h3>Productos e inventario</h3><p class="hint">Altas, precios, costos, unidades y niveles mínimos.</p></div><button class="soft-btn" id="reloadProducts">Actualizar</button></div>
+        <div class="module-card">
+          <h3>Registrar producto</h3>
+          <form id="productForm"><div class="field-grid">
+            <div><label for="prodName">Nombre *</label><input id="prodName" required maxlength="160"></div><div><label for="prodSku">SKU</label><input id="prodSku" maxlength="80"></div>
+            <div><label for="prodBarcode">Código de barras</label><input id="prodBarcode" maxlength="80"></div><div><label for="prodCategory">Categoría</label><select id="prodCategory"><option value="">Sin categoría</option></select></div>
+            <div><label for="prodSupplier">Proveedor principal</label><select id="prodSupplier"><option value="">Sin proveedor</option></select></div><div><label for="prodUnit">Unidad base</label><select id="prodUnit"><option value="pieza">Pieza</option><option value="kg">Kilogramo</option><option value="m">Metro</option><option value="m2">Metro cuadrado</option><option value="m3">Metro cúbico</option><option value="lt">Litro</option><option value="bulto">Bulto</option></select></div>
+            <div><label for="prodCost">Costo</label><input id="prodCost" type="number" min="0" step=".01" value="0"></div><div><label for="prodPrice">Precio de venta *</label><input id="prodPrice" type="number" min="0" step=".01" required></div>
+            <div><label for="prodStock">Existencia inicial</label><input id="prodStock" type="number" step=".001" value="0"></div><div><label for="prodMin">Existencia mínima</label><input id="prodMin" type="number" step=".001" value="0"></div>
+            <div><label for="prodTax">IVA (%)</label><input id="prodTax" type="number" min="0" max="100" step=".01" value="16"></div><div><label for="prodFraction">Venta fraccionada</label><select id="prodFraction"><option value="true">Sí</option><option value="false">No, solo enteros</option></select></div>
+          </div><button class="action-btn" type="submit">Guardar producto</button></form>
+        </div>
+        <div class="module-card" style="margin-top:14px"><h3>Conteo físico de inventario</h3><form id="stockCountForm" class="inline-form"><select id="countProduct" required><option value="">Producto</option></select><input id="countQuantity" type="number" min="0" step=".001" placeholder="Existencia contada" required><input id="countNotes" placeholder="Notas del conteo"><button class="action-btn">Aplicar ajuste</button></form><p class="hint">El ajuste queda registrado en el historial de movimientos.</p></div>
+        <div class="module-card" style="margin-top:14px"><div class="module-head"><h3>Inventario actual</h3><input id="productSearch" type="search" placeholder="Buscar producto…" style="max-width:250px"></div><div class="table-wrap"><table><thead><tr><th>Producto</th><th>SKU / Código</th><th>Costo</th><th>Precio</th><th>Existencia</th><th>Mínimo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+      </section>
+
+      <section class="workspace-view tile hidden" id="purchasesView">
+        <div class="module-head"><div><h3>Compras y recepción</h3><p class="hint">Registra mercancía recibida. El sistema actualiza inventario y cuentas por pagar.</p></div><button class="soft-btn" id="reloadPurchases">Actualizar</button></div>
+        <div class="module-card"><form id="purchaseForm"><div class="field-grid">
+          <div><label for="purchaseSupplier">Proveedor</label><select id="purchaseSupplier"><option value="">Compra sin proveedor</option></select></div>
+          <div><label for="purchaseInvoice">Factura / folio</label><input id="purchaseInvoice" maxlength="100"></div>
+          <div><label for="purchaseProduct">Producto</label><select id="purchaseProduct"></select></div>
+          <div><label for="purchaseQty">Cantidad</label><input id="purchaseQty" type="number" min=".001" step=".001" value="1"></div>
+          <div><label for="purchaseCost">Costo unitario</label><input id="purchaseCost" type="number" min="0" step=".01" value="0"></div>
+          <div><label for="purchaseNotes">Notas</label><input id="purchaseNotes" maxlength="300"></div>
+        </div><button class="action-btn" type="submit">Registrar recepción</button></form></div>
+        <div class="module-card" style="margin-top:14px"><h3>Historial de compras</h3><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Proveedor</th><th>Factura</th><th>Total</th><th>Estado</th></tr></thead><tbody id="purchaseRows"></tbody></table></div></div>
+      </section>
+
+      <section class="workspace-view tile hidden" id="customersView">
+        <div class="module-head"><div><h3>Clientes y cuentas por cobrar</h3><p class="hint">Directorio, cargos manuales, abonos y saldos.</p></div><button class="soft-btn" id="reloadCustomers">Actualizar</button></div>
+        <div class="module-grid">
+          <div class="module-card"><h3>Registrar cliente</h3><form id="customerForm"><label for="customerName">Nombre *</label><input id="customerName" required maxlength="150"><div class="field-grid"><div><label for="customerPhone">Teléfono</label><input id="customerPhone"></div><div><label for="customerEmail">Correo</label><input id="customerEmail" type="email"></div><div><label for="customerTax">RFC</label><input id="customerTax"></div></div><label for="customerAddress">Dirección</label><input id="customerAddress"><button class="action-btn" type="submit">Guardar cliente</button></form></div>
+          <div class="module-card"><h3>Registrar cargo a cliente</h3><form id="chargeForm"><label for="chargeCustomer">Cliente</label><select id="chargeCustomer" required></select><label for="chargeDescription">Concepto</label><input id="chargeDescription" required placeholder="Materiales / servicio"><div class="field-grid"><div><label for="chargeAmount">Importe</label><input id="chargeAmount" type="number" min=".01" step=".01" required></div><div><label for="chargeDue">Vencimiento</label><input id="chargeDue" type="date"></div></div><button class="action-btn" type="submit">Crear cargo</button></form></div>
+        </div>
+        <div class="module-card" style="margin-top:14px"><h3>Abonar a cuenta</h3><form id="customerPaymentForm" class="inline-form"><select id="customerReceivable" required><option value="">Selecciona cuenta</option></select><input id="customerPayAmount" type="number" min=".01" step=".01" placeholder="Importe" required><select id="customerPayMethod"><option value="cash">Efectivo</option><option value="transfer">Transferencia</option><option value="card">Tarjeta</option><option value="check">Cheque</option><option value="other">Otro</option></select><input id="customerPayRef" placeholder="Referencia"><button class="action-btn">Registrar abono</button></form></div>
+        <div class="module-card" style="margin-top:14px"><h3>Estado de cuenta de clientes</h3><div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Concepto</th><th>Total</th><th>Abonado</th><th>Saldo</th><th>Vence</th><th>Estado</th></tr></thead><tbody id="receivableRows"></tbody></table></div><div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Teléfono</th><th>Correo</th></tr></thead><tbody id="customerRows"></tbody></table></div></div>
+        <div id="customerMessage" class="message" role="status"></div>
+      </section>
+
+      <section class="workspace-view tile hidden" id="cashView">
+        <div class="module-head"><div><h3>Control de caja</h3><p class="hint">Apertura, entradas, salidas, arqueo y cierre.</p></div><button class="soft-btn" id="reloadCash">Actualizar</button></div>
+        <div class="module-grid">
+          <div class="module-card"><h3>Abrir caja</h3><form id="openCashForm"><label for="cashRegister">Caja</label><select id="cashRegister"></select><label for="openingAmount">Fondo inicial</label><input id="openingAmount" type="number" min="0" step=".01" value="0"><button class="action-btn">Abrir turno</button></form></div>
+          <div class="module-card"><h3>Movimiento de efectivo</h3><form id="cashMovementForm"><div class="field-grid"><div><label for="cashMoveType">Tipo</label><select id="cashMoveType"><option value="cash_in">Entrada</option><option value="cash_out">Salida</option><option value="safe_drop">Retiro a caja fuerte</option></select></div><div><label for="cashMoveAmount">Importe</label><input id="cashMoveAmount" type="number" min=".01" step=".01" required></div></div><label for="cashMoveDescription">Descripción</label><input id="cashMoveDescription" required><button class="action-btn">Guardar movimiento</button></form></div>
+        </div>
+        <div class="module-card" style="margin-top:14px"><h3>Cerrar turno</h3><form id="closeCashForm" class="inline-form"><span id="cashSessionInfo" class="hint">No hay turno abierto.</span><input id="closingAmount" type="number" min="0" step=".01" placeholder="Efectivo contado"><button class="action-btn">Realizar corte</button></form><div id="cashMessage" class="message" role="status"></div></div>
+      </section>
+
+      <section class="workspace-view tile hidden" id="expensesView">
+        <div class="module-head"><div><h3>Gastos del negocio</h3><p class="hint">Registra gastos operativos y consulta egresos.</p></div><button class="soft-btn" id="reloadExpenses">Actualizar</button></div>
+        <div class="module-card"><form id="expenseForm"><div class="field-grid"><div><label for="expenseCategory">Categoría</label><select id="expenseCategory"><option>Flete</option><option>Combustible</option><option>Renta</option><option>Electricidad</option><option>Nómina</option><option>Mantenimiento</option><option>Otros</option></select></div><div><label for="expenseAmount">Importe</label><input id="expenseAmount" type="number" min=".01" step=".01" required></div><div><label for="expenseMethod">Método de pago</label><select id="expenseMethod"><option value="cash">Efectivo</option><option value="transfer">Transferencia</option><option value="card">Tarjeta</option><option value="check">Cheque</option><option value="other">Otro</option></select></div><div><label for="expenseDate">Fecha</label><input id="expenseDate" type="date" required></div></div><label for="expenseDescription">Descripción</label><input id="expenseDescription" required maxlength="250"><button class="action-btn">Registrar gasto</button></form></div>
+        <div class="module-card" style="margin-top:14px"><h3>Historial de gastos</h3><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th>Método</th><th>Importe</th></tr></thead><tbody id="expenseRows"></tbody></table></div><div id="expenseMessage" class="message" role="status"></div></div>
+      </section>
+
+      <section class="workspace-view tile hidden" id="deliveriesView">
+        <div class="module-head"><div><h3>Entregas y fletes</h3><p class="hint">Programa pedidos, asigna chofer y actualiza el estado de entrega.</p></div><button class="soft-btn" id="reloadDeliveries">Actualizar</button></div>
+        <div class="module-card"><form id="deliveryForm"><div class="field-grid"><div><label for="deliveryCustomer">Cliente (opcional)</label><select id="deliveryCustomer"><option value="">Sin vincular</option></select></div><div><label for="deliveryRecipient">Recibe *</label><input id="deliveryRecipient" required></div><div><label for="deliveryPhone">Teléfono</label><input id="deliveryPhone"></div><div><label for="deliveryDate">Fecha de entrega</label><input id="deliveryDate" type="date"></div><div><label for="deliveryWindow">Horario</label><input id="deliveryWindow" placeholder="Ej. 9:00 a 12:00"></div><div><label for="deliveryDriver">Chofer</label><input id="deliveryDriver"></div><div><label for="deliveryFreight">Flete</label><input id="deliveryFreight" type="number" min="0" step=".01" value="0"></div></div><label for="deliveryAddress">Dirección *</label><input id="deliveryAddress" required><label for="deliveryNotes">Notas</label><input id="deliveryNotes"><button class="action-btn">Programar entrega</button></form></div>
+        <div class="module-card" style="margin-top:14px"><h3>Seguimiento de entregas</h3><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Recibe</th><th>Dirección</th><th>Chofer</th><th>Flete</th><th>Estado</th><th>Actualizar</th></tr></thead><tbody id="deliveryRows"></tbody></table></div><div id="deliveryMessage" class="message" role="status"></div></div>
+      </section>
+
+      <section class="workspace-view tile hidden" id="webView">
+        <div class="module-head"><div><h3>Catálogo de la página web</h3><p class="hint">Controla publicaciones, precios web, fotografías y disponibilidad.</p></div><button class="soft-btn" id="reloadWeb">Actualizar</button></div>
+        <div class="module-card"><form id="webSettingsForm"><div class="field-grid"><div><label for="webEnabled">Tienda visible</label><select id="webEnabled"><option value="true">Activada</option><option value="false">Desactivada</option></select></div><div><label for="webPriceMode">Precio mostrado</label><select id="webPriceMode"><option value="product">Precio normal</option><option value="web">Precio web</option></select></div><div><label for="webTitle">Título de tienda</label><input id="webTitle"></div><div><label for="webPhone">Teléfono público</label><input id="webPhone"></div></div><label for="webDescription">Descripción</label><input id="webDescription"><button class="action-btn">Guardar configuración web</button></form></div>
+        <div class="module-card" style="margin-top:14px"><h3>Productos publicados</h3><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Precio POS</th><th>Precio web</th><th>Imagen URL</th><th>Publicado</th><th>Orden</th><th></th></tr></thead><tbody id="webProductRows"></tbody></table></div><div id="webMessage" class="message" role="status"></div></div>
+      </section>
+
+      <section class="workspace-view tile hidden" id="reportsView">
+        <div class="module-head"><div><h3>Reportes y estadísticas</h3><p class="hint">Resumen de ventas, costos, utilidad bruta y egresos.</p></div><button class="soft-btn" id="reloadReports">Actualizar</button></div>
+        <div class="stats"><div class="stat"><span>Ventas registradas</span><strong id="reportSaleCount">0</strong></div><div class="stat"><span>Venta promedio</span><strong id="reportAverage">$0.00</strong></div><div class="stat"><span>Costo de mercancía</span><strong id="reportCost">$0.00</strong></div><div class="stat"><span>Utilidad bruta estimada</span><strong id="reportProfit">$0.00</strong></div></div>
+        <div class="module-card"><h3>Productos más vendidos</h3><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Unidades</th><th>Venta</th></tr></thead><tbody id="topProductRows"></tbody></table></div><button class="soft-btn" id="exportSalesCsv">Exportar ventas CSV</button></div>
+      </section>
+
+      <section class="workspace-view tile hidden" id="teamView">
+        <div class="module-head"><div><h3>Empleados y permisos</h3><p class="hint">Consulta miembros y administra roles de acceso.</p></div><button class="soft-btn" id="reloadTeam">Actualizar</button></div>
+        <div class="module-card"><h3>Vincular usuario existente</h3><p class="hint">Primero crea/invita la cuenta desde Supabase Auth. Después pega aquí su UUID para asignarle un rol en La Finca.</p><form id="teamForm"><div class="field-grid"><div><label for="teamUserId">UUID del usuario</label><input id="teamUserId" required placeholder="UUID de Auth"></div><div><label for="teamRole">Rol</label><select id="teamRole"><option value="cashier">Cajero</option><option value="inventory">Inventario</option><option value="manager">Gerente</option><option value="admin">Administrador</option></select></div></div><button class="action-btn">Vincular usuario</button></form></div>
+        <div class="module-card" style="margin-top:14px"><h3>Equipo actual</h3><div class="table-wrap"><table><thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="teamRows"></tbody></table></div><div id="teamMessage" class="message" role="status"></div></div>
+      </section>
+
+      <section class="workspace-view tile hidden" id="auditView">
+        <div class="module-head"><div><h3>Bitácora de auditoría</h3><p class="hint">Cambios de precios, productos, ventas, empleados, gastos y entregas.</p></div><button class="soft-btn" id="reloadAudit">Actualizar</button></div>
+        <div class="module-card"><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Módulo</th><th>Registro</th></tr></thead><tbody id="auditRows"></tbody></table></div></div>
+      </section>
+      <div class="tile hidden" id="receiptTile">
+        <h3>Recibos y ventas</h3>
+        <p>Consulta ventas registradas y vuelve a imprimir sus recibos. Puedes imprimir en térmica de 58 mm u 80 mm, o guardar como PDF desde el diálogo de impresión.</p>
+        <div class="receipt-tools">
+          <input id="saleSearch" type="search" placeholder="Buscar por folio o cliente…" aria-label="Buscar ventas">
+          <select id="paperSize" aria-label="Ancho del recibo"><option value="80">Térmica 80 mm</option><option value="58">Térmica 58 mm</option></select>
+          <button class="receipt-btn" id="refreshSales" type="button">Actualizar</button>
+        </div>
+        <div class="table-wrap"><table class="history"><thead><tr><th>Folio</th><th>Fecha</th><th>Total</th><th></th></tr></thead><tbody id="salesRows"><tr><td colspan="4" class="empty">Cargando ventas…</td></tr></tbody></table></div>
+        <p class="hint">El recibo es un comprobante de venta del POS; no sustituye una factura fiscal CFDI.</p>
+      </div>
+
+      <section class="tile hidden" id="supplierModule">
+        <div class="module-head">
+          <div><h3>Proveedores y cuentas por pagar</h3><p class="hint">Administra proveedores, compras recibidas, saldos, vencimientos y abonos.</p></div>
+          <button class="soft-btn" id="refreshSupplierData" type="button">Actualizar datos</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Saldo pendiente</span><strong id="statBalance">$0.00</strong></div>
+          <div class="stat"><span>Cuentas abiertas</span><strong id="statOpen">0</strong></div>
+          <div class="stat"><span>Vencidas</span><strong id="statOverdue">0</strong></div>
+        </div>
+        <div class="module-grid">
+          <div class="module-card">
+            <h3>Registrar proveedor</h3>
+            <form id="supplierForm">
+              <div class="field-grid">
+                <div><label for="supplierName">Nombre / razón social *</label><input id="supplierName" required maxlength="150" placeholder="Nombre del proveedor"></div>
+                <div><label for="supplierPhone">Teléfono</label><input id="supplierPhone" maxlength="40" placeholder="Teléfono"></div>
+                <div><label for="supplierEmail">Correo</label><input id="supplierEmail" type="email" maxlength="150" placeholder="correo@proveedor.com"></div>
+                <div><label for="supplierTax">RFC</label><input id="supplierTax" maxlength="20" placeholder="RFC"></div>
+              </div>
+              <label for="supplierAddress">Dirección</label><input id="supplierAddress" maxlength="250" placeholder="Dirección del proveedor">
+              <label for="supplierNotes">Notas</label><input id="supplierNotes" maxlength="500" placeholder="Condiciones, contacto, etc.">
+              <button class="action-btn" type="submit" id="saveSupplierBtn">Guardar proveedor</button>
+            </form>
+          </div>
+          <div class="module-card">
+            <h3>Registrar abono</h3>
+            <form id="paymentForm">
+              <label for="paymentPayable">Cuenta por pagar *</label>
+              <select id="paymentPayable" required><option value="">Selecciona una cuenta pendiente</option></select>
+              <div class="field-grid">
+                <div><label for="paymentAmount">Importe del abono *</label><input id="paymentAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+                <div><label for="paymentMethod">Método de pago *</label><select id="paymentMethod"><option value="transfer">Transferencia</option><option value="cash">Efectivo</option><option value="card">Tarjeta</option><option value="check">Cheque</option><option value="other">Otro</option></select></div>
+              </div>
+              <label for="paymentReference">Referencia / folio</label><input id="paymentReference" maxlength="120" placeholder="Referencia bancaria o cheque">
+              <label for="paymentNotes">Notas</label><input id="paymentNotes" maxlength="300" placeholder="Observaciones del abono">
+              <button class="action-btn" type="submit" id="savePaymentBtn">Registrar abono</button>
+              <p class="hint">El sistema rechazará abonos mayores al saldo pendiente.</p>
+            </form>
+          </div>
+        </div>
+        <div class="module-card" style="margin-top:14px">
+          <div class="module-head"><h3>Directorio de proveedores</h3><span class="hint" id="supplierCount">0 proveedores</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Proveedor</th><th>Teléfono</th><th>RFC</th><th>Estado</th></tr></thead><tbody id="supplierRows"><tr><td colspan="4">Cargando…</td></tr></tbody></table></div>
+        </div>
+        <div class="module-card" style="margin-top:14px">
+          <div class="module-head"><h3>Estado de cuenta</h3><input id="payableSearch" type="search" placeholder="Buscar proveedor o factura" style="max-width:260px"></div>
+          <div class="table-wrap"><table><thead><tr><th>Proveedor / factura</th><th>Fecha</th><th>Vencimiento</th><th>Total</th><th>Abonado</th><th>Saldo</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="payableRows"><tr><td colspan="8">Cargando…</td></tr></tbody></table></div>
+        </div>
+        <div class="module-card" style="margin-top:14px">
+          <h3>Historial de abonos</h3>
+          <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Proveedor</th><th>Importe</th><th>Método</th><th>Referencia</th></tr></thead><tbody id="paymentRows"><tr><td colspan="5">Cargando…</td></tr></tbody></table></div>
+        </div>
+        <div id="supplierMessage" class="message" role="status"></div>
+      </section>
+
+      <div id="appMessage" class="message" role="status"></div>
+    </section>
+    <p class="foot">La Finca · Navojoa, Sonora · Acceso seguro</p>
+  </main>
+
+<script>
+(() => {
+  const SUPABASE_URL = "https://yxixthtavcvunwpxzmow.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_4w5U6gJEnIou6Tv92a9l3Q_H5_GuXNZ";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  const $ = id => document.getElementById(id);
+  let activeStoreId = null;
+  let salesCache = [];
+  const money = n => new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN"}).format(Number(n||0));
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function message(id, text, kind="error") {
+    const el=$(id); el.textContent=text; el.className="message "+kind;
+  }
+  function clearMessage(id){ const el=$(id); el.textContent=""; el.className="message"; }
+  function busy(button, value, label) { button.disabled=value; if(label) button.textContent=label; }
+
+  async function showUser(user) {
+    $("loginView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+    $("userLabel").textContent = user.email || "Sesión iniciada";
+    $("setupTile").classList.add("hidden");
+    $("memberTile").classList.add("hidden");
+    $("receiptTile").classList.add("hidden");
+    $("supplierModule").classList.add("hidden");
+    $("workspaceNav").classList.add("hidden");
+    document.querySelectorAll(".workspace-view").forEach(v=>v.classList.add("hidden"));
+    activeStoreId = null;
+    clearMessage("appMessage");
+
+    const { data: memberships, error } = await db
+      .from("store_members")
+      .select("store_id, role, active, stores(name, phone, address)")
+      .eq("user_id", user.id)
+      .eq("active", true);
+
+    if (error) {
+      message("appMessage", "Sesión iniciada, pero no se pudo consultar tu sucursal: " + error.message);
+      return;
+    }
+    if (!memberships || memberships.length === 0) {
+      $("setupTile").classList.remove("hidden");
+      return;
+    }
+    const m=memberships[0];
+    $("storeName").textContent=m.stores?.name || "La Finca";
+    $("memberInfo").textContent="Rol: "+m.role+" · "+(m.stores?.address || "Sucursal configurada");
+    $("memberTile").classList.remove("hidden");
+    activeStoreId = m.store_id;
+    $("receiptTile").classList.remove("hidden");
+    $("supplierModule").classList.remove("hidden");
+    $("workspaceNav").classList.remove("hidden");
+    showView("dashboardView");
+    await loadAllModules();
+  }
+
+  async function loadSales(){
+    if(!activeStoreId) return;
+    const tbody=$("salesRows"); tbody.innerHTML='<tr><td colspan="4" class="empty">Cargando ventas…</td></tr>';
+    const {data,error}=await db.from("sales").select("id,ticket_number,subtotal,discount,tax,total,status,created_at,customer_id,customers(name)").eq("store_id",activeStoreId).order("created_at",{ascending:false}).limit(100);
+    if(error){tbody.innerHTML='<tr><td colspan="4" class="empty">No se pudieron cargar las ventas: '+safe(error.message)+'</td></tr>';return;}
+    salesCache=data||[]; renderSales();
+  }
+
+  function renderSales(){
+    const q=$("saleSearch").value.trim().toLowerCase();
+    const filtered=salesCache.filter(s=>String(s.ticket_number).includes(q)||(s.customers?.name||"").toLowerCase().includes(q));
+    $("salesRows").innerHTML=filtered.length?filtered.map(s=>`<tr><td><strong>${safe(s.ticket_number)}</strong><br><span class="hint">${safe(s.customers?.name||"Público general")}</span></td><td>${safe(new Date(s.created_at).toLocaleString("es-MX"))}</td><td>${money(s.total)}</td><td><button class="receipt-btn" data-receipt="${safe(s.id)}" type="button">Ver / imprimir</button></td></tr>`).join(""):'<tr><td colspan="4" class="empty">No hay ventas que coincidan.</td></tr>';
+  }
+
+  async function openReceipt(saleId){
+    const printWindow=window.open("","_blank","width=480,height=760");
+    if(!printWindow){message("appMessage","Permite las ventanas emergentes para imprimir el recibo.");return;}
+    printWindow.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Recibo La Finca</title></head><body style="font:13px system-ui;padding:20px">Preparando recibo…</body></html>');
+    const [saleRes,itemsRes,payRes,storeRes,settingsRes]=await Promise.all([
+      db.from("sales").select("id,store_id,ticket_number,subtotal,discount,tax,total,status,notes,created_at,tax_mode,amount_paid,change_due,customer_id,customers(name,phone,tax_id,address),sold_by").eq("id",saleId).eq("store_id",activeStoreId).single(),
+      db.from("sale_items").select("product_name,sku,quantity,unit_code,unit_price,discount,tax,line_total,tax_rate,price_includes_tax").eq("sale_id",saleId).eq("store_id",activeStoreId),
+      db.from("payments").select("method,amount,reference").eq("sale_id",saleId).eq("store_id",activeStoreId),
+      db.from("stores").select("name,phone,address").eq("id",activeStoreId).single(),
+      db.from("store_settings").select("ticket_prefix").eq("store_id",activeStoreId).single()
+    ]);
+    const err=[saleRes,itemsRes,payRes,storeRes,settingsRes].find(x=>x.error);
+    if(err){printWindow.close();message("appMessage","No se pudo preparar el recibo: "+err.error.message);return;}
+    const s=saleRes.data, items=itemsRes.data||[], payments=payRes.data||[], store=storeRes.data, prefix=settingsRes.data?.ticket_prefix||"V-";
+    const width=$("paperSize").value;
+    const itemRows=items.map(i=>`<div class="item"><div class="iname">${safe(i.product_name)}</div><div class="detail">${Number(i.quantity).toLocaleString("es-MX")} ${safe(i.unit_code||"pz")} × ${money(i.unit_price)}</div><div class="amount">${money(i.line_total)}</div></div>`).join("");
+    const payRows=payments.map(p=>`<div class="line"><span>${safe(({cash:"Efectivo",card:"Tarjeta",transfer:"Transferencia",credit:"Crédito",other:"Otro"})[p.method]||p.method)}</span><b>${money(p.amount)}</b></div>`).join("");
+    const ticket=prefix+String(s.ticket_number).padStart(6,"0");
+    const taxLabel=s.tax_mode==="included"?"IVA incluido":"IVA";
+    const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Recibo ${safe(ticket)}</title><style>
+      @page{size:${width}mm auto;margin:3mm}*{box-sizing:border-box}body{margin:0 auto;width:${width-6}mm;font:11px Arial,sans-serif;color:#111}.center{text-align:center}.brand{font-size:19px;font-weight:900;letter-spacing:.5px;margin:4px 0}.muted{color:#555;font-size:10px}.rule{border:0;border-top:1px dashed #777;margin:9px 0}.line{display:flex;justify-content:space-between;gap:8px;margin:4px 0}.item{margin:8px 0}.iname{font-weight:700}.detail{font-size:10px;color:#444}.amount{text-align:right;font-weight:700}.total{font-size:16px;font-weight:900}.thanks{margin:14px 0 5px;font-weight:700}.small{font-size:9px}.actions{text-align:center;margin:18px}.actions button{padding:10px 16px}@media print{.actions{display:none}body{width:${width-6}mm}}
+      </style></head><body>
+      <header class="center"><div class="brand">LA FINCA</div><div>Materiales para la Construcción</div><div>${safe(store.phone||"6421128745")}</div><div>${safe(store.address||"Navojoa, Sonora")}</div></header>
+      <hr class="rule"><div class="center"><b>RECIBO DE VENTA</b><div>Folio: <b>${safe(ticket)}</b></div><div>${safe(new Date(s.created_at).toLocaleString("es-MX"))}</div><div>Estado: ${safe(s.status)}</div></div>
+      ${s.customers?`<hr class="rule"><div><b>Cliente:</b> ${safe(s.customers.name)}<br>${s.customers.phone?`Tel: ${safe(s.customers.phone)}<br>`:""}${s.customers.tax_id?`RFC: ${safe(s.customers.tax_id)}<br>`:""}${s.customers.address?safe(s.customers.address):""}</div>`:""}
+      <hr class="rule"><div><b>CONCEPTO</b></div>${itemRows}<hr class="rule">
+      <div class="line"><span>Subtotal</span><b>${money(s.subtotal)}</b></div>${Number(s.discount)>0?`<div class="line"><span>Descuento</span><b>-${money(s.discount)}</b></div>`:""}<div class="line"><span>${taxLabel}</span><b>${money(s.tax)}</b></div><hr class="rule"><div class="line total"><span>TOTAL</span><span>${money(s.total)}</span></div>
+      <hr class="rule"><b>Forma de pago</b>${payRows}<div class="line"><span>Pagado</span><b>${money(s.amount_paid)}</b></div>${Number(s.change_due)>0?`<div class="line"><span>Cambio</span><b>${money(s.change_due)}</b></div>`:""}
+      ${s.notes?`<hr class="rule"><div><b>Notas:</b> ${safe(s.notes)}</div>`:""}<hr class="rule"><div class="center thanks">¡Gracias por tu compra!</div><div class="center small">Conserva este recibo para cualquier aclaración.</div><div class="center small">Comprobante de venta · No es factura CFDI</div>
+      <div class="actions"><button onclick="window.print()">Imprimir / Guardar PDF</button></div></body></html>`;
+    printWindow.document.open();printWindow.document.write(html);printWindow.document.close();
+  }
+
+
+  let suppliersCache = [];
+  let payablesCache = [];
+  let paymentsCache = [];
+  const methodLabel = v => ({cash:"Efectivo",transfer:"Transferencia",card:"Tarjeta",check:"Cheque",other:"Otro"}[v]||v);
+
+  async function loadSupplierData(){
+    if(!activeStoreId) return;
+    const [sup, pay, hist] = await Promise.all([
+      db.from("suppliers").select("id,name,phone,email,tax_id,address,active,created_at").eq("store_id",activeStoreId).order("name"),
+      db.from("supplier_payables").select("id,supplier_id,purchase_id,amount,amount_paid,balance,due_date,status,created_at,suppliers(name),purchases(supplier_invoice)").eq("store_id",activeStoreId).order("created_at",{ascending:false}),
+      db.from("supplier_payments").select("id,payable_id,amount,payment_method,reference,paid_at,supplier_payables(supplier_id,suppliers(name))").eq("store_id",activeStoreId).order("paid_at",{ascending:false}).limit(100)
+    ]);
+    const firstError = [sup,pay,hist].find(x=>x.error);
+    if(firstError){
+      $("supplierRows").innerHTML=`<tr><td colspan="4">Error al consultar: ${safe(firstError.error.message)}</td></tr>`;
+      message("supplierMessage","No se pudo cargar el módulo: "+firstError.error.message);
+      return;
+    }
+    suppliersCache=sup.data||[];
+    payablesCache=pay.data||[];
+    paymentsCache=hist.data||[];
+    renderSupplierData();
+  }
+
+  function renderSupplierData(){
+    const open=payablesCache.filter(p=>Number(p.balance)>0);
+    const overdue=open.filter(p=>p.due_date && new Date(p.due_date+"T00:00:00") < new Date());
+    const balance=open.reduce((a,p)=>a+Number(p.balance||0),0);
+    $("statBalance").textContent=money(balance);
+    $("statOpen").textContent=String(open.length);
+    $("statOverdue").textContent=String(overdue.length);
+    $("supplierCount").textContent=suppliersCache.length+" proveedores";
+    $("supplierRows").innerHTML=suppliersCache.length?suppliersCache.map(s=>`<tr><td><strong>${safe(s.name)}</strong><br><span class="hint">${safe(s.email||"")}</span></td><td>${safe(s.phone||"—")}</td><td>${safe(s.tax_id||"—")}</td><td><span class="status ${s.active?"":"overdue"}">${s.active?"Activo":"Inactivo"}</span></td></tr>`).join(""):'<tr><td colspan="4">Todavía no hay proveedores registrados.</td></tr>';
+    const q=$("payableSearch").value.trim().toLowerCase();
+    const filtered=payablesCache.filter(p=>(p.suppliers?.name||"").toLowerCase().includes(q)||(p.purchases?.supplier_invoice||"").toLowerCase().includes(q));
+    $("payableRows").innerHTML=filtered.length?filtered.map(p=>{
+      const isOver=p.balance>0 && p.due_date && new Date(p.due_date+"T00:00:00")<new Date();
+      const status=p.status==="paid"?"Pagada":p.status==="partial"?"Parcial":"Pendiente";
+      return `<tr><td><strong>${safe(p.suppliers?.name||"Proveedor")}</strong><br><span class="hint">Factura: ${safe(p.purchases?.supplier_invoice||"Sin folio")}</span></td><td>${safe(new Date(p.created_at).toLocaleDateString("es-MX"))}</td><td>${p.due_date?safe(new Date(p.due_date+"T00:00:00").toLocaleDateString("es-MX")):"<span class='hint'>Sin fecha</span>"}<br><button class="soft-btn" data-due="${safe(p.id)}" type="button">Editar</button></td><td>${money(p.amount)}</td><td>${money(p.amount_paid)}</td><td><strong>${money(p.balance)}</strong></td><td><span class="status ${p.status==="paid"?"paid":isOver?"overdue":""}">${isOver?"Vencida":status}</span></td><td>${p.balance>0?`<button class="action-btn" data-pay="${safe(p.id)}" data-balance="${safe(p.balance)}" type="button">Abonar</button>`:"—"}</td></tr>`;
+    }).join(""):'<tr><td colspan="8">No hay cuentas por pagar registradas. Al recibir una compra con proveedor, aparecerá aquí.</td></tr>';
+    $("paymentPayable").innerHTML='<option value="">Selecciona una cuenta pendiente</option>'+open.map(p=>`<option value="${safe(p.id)}" data-balance="${safe(p.balance)}">${safe(p.suppliers?.name||"Proveedor")} · Saldo ${money(p.balance)}</option>`).join("");
+    $("paymentRows").innerHTML=paymentsCache.length?paymentsCache.map(p=>`<tr><td>${safe(new Date(p.paid_at).toLocaleString("es-MX"))}</td><td>${safe(p.supplier_payables?.suppliers?.name||"Proveedor")}</td><td><strong>${money(p.amount)}</strong></td><td>${safe(methodLabel(p.payment_method))}</td><td>${safe(p.reference||"—")}</td></tr>`).join(""):'<tr><td colspan="5">Aún no hay abonos registrados.</td></tr>';
+  }
+
+  $("supplierForm").addEventListener("submit",async e=>{
+    e.preventDefault(); clearMessage("supplierMessage");
+    const btn=$("saveSupplierBtn");busy(btn,true,"Guardando…");
+    const payload={store_id:activeStoreId,name:$("supplierName").value.trim(),phone:$("supplierPhone").value.trim()||null,email:$("supplierEmail").value.trim()||null,tax_id:$("supplierTax").value.trim()||null,address:$("supplierAddress").value.trim()||null,notes:$("supplierNotes").value.trim()||null,active:true};
+    const {error}=await db.from("suppliers").insert(payload);
+    busy(btn,false,"Guardar proveedor");
+    if(error){message("supplierMessage","No se pudo guardar el proveedor: "+error.message);return;}
+    $("supplierForm").reset();message("supplierMessage","Proveedor registrado correctamente.","success");await loadSupplierData();
+  });
+
+  $("paymentForm").addEventListener("submit",async e=>{
+    e.preventDefault();clearMessage("supplierMessage");
+    const btn=$("savePaymentBtn");busy(btn,true,"Registrando abono…");
+    const {data,error}=await db.rpc("register_supplier_payment",{
+      p_store_id:activeStoreId,p_payable_id:$("paymentPayable").value,
+      p_amount:Number($("paymentAmount").value),p_payment_method:$("paymentMethod").value,
+      p_reference:$("paymentReference").value.trim()||null,p_notes:$("paymentNotes").value.trim()||null
+    });
+    busy(btn,false,"Registrar abono");
+    if(error){message("supplierMessage","No se pudo registrar el abono: "+error.message);return;}
+    $("paymentForm").reset();message("supplierMessage","Abono registrado. El saldo se actualizó correctamente.","success");await loadSupplierData();
+  });
+
+  $("refreshSupplierData").addEventListener("click",loadSupplierData);
+  $("payableSearch").addEventListener("input",renderSupplierData);
+  $("paymentPayable").addEventListener("change",e=>{
+    const opt=e.target.selectedOptions[0];if(opt?.dataset.balance)$("paymentAmount").value=Number(opt.dataset.balance).toFixed(2);
+  });
+  $("payableRows").addEventListener("click",async e=>{
+    const pay=e.target.closest("[data-pay]");
+    const due=e.target.closest("[data-due]");
+    if(pay){$("paymentPayable").value=pay.dataset.pay;$("paymentAmount").value=Number(pay.dataset.balance).toFixed(2);$("paymentPayable").scrollIntoView({behavior:"smooth",block:"center"});$("paymentAmount").focus();}
+    if(due){
+      const item=payablesCache.find(p=>p.id===due.dataset.due);if(!item)return;
+      const date=prompt("Fecha de vencimiento (AAAA-MM-DD). Deja vacío para quitarla:",item.due_date||"");
+      if(date===null)return;
+      if(date && !/^\d{4}-\d{2}-\d{2}$/.test(date)){message("supplierMessage","Usa el formato AAAA-MM-DD.");return;}
+      const {error}=await db.rpc("set_supplier_payable_terms",{p_store_id:activeStoreId,p_payable_id:item.id,p_due_date:date||null,p_notes:null});
+      if(error){message("supplierMessage","No se pudo actualizar el vencimiento: "+error.message);return;}
+      message("supplierMessage","Vencimiento actualizado.","success");await loadSupplierData();
+    }
+  });
+
+
+
+  // ----- Workspace / POS modules -----
+  let productsCache=[], customersCache=[], categoriesCache=[], purchasesCache=[], receivablesCache=[];
+  let cart=[], cashSessionId=null, cashRegistersCache=[], salesForReports=[];
+  const viewIds=["dashboardView","posView","productsView","purchasesView","customersView","cashView","expensesView","deliveriesView","webView","reportsView","teamView","auditView","supplierModule","receiptTile"];
+  function showView(id){
+    viewIds.forEach(v=>$(v)?.classList.toggle("hidden",v!==id));
+    document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
+    if(id==="posView") renderPosProducts();
+    if(id==="cashView") loadCash();
+  }
+  function fillSelect(id,items,placeholder,labelFn){
+    const el=$(id); if(!el)return;
+    const old=el.value;
+    el.innerHTML=`<option value="">${safe(placeholder)}</option>`+items.map(x=>`<option value="${safe(x.id)}">${safe(labelFn(x))}</option>`).join("");
+    if(items.some(x=>x.id===old))el.value=old;
+  }
+  async function loadAllModules(){
+    await Promise.all([loadCoreData(),loadSales(),loadSupplierData(),loadPurchases(),loadReceivables(),loadCash(),loadExpenses(),loadDeliveries(),loadWebSettings(),loadTeam(),loadAudit()]);
+    renderDashboard();renderReports();
+  }
+  async function loadCoreData(){
+    const [pr,cu,ca,su]=await Promise.all([
+      db.from("products").select("id,name,sku,barcode,cost,price,tax_rate,stock,min_stock,unit,active,allow_fraction,track_inventory,web_published,web_price,web_description,web_image_url,web_sort_order,category_id,supplier_id").eq("store_id",activeStoreId).eq("active",true).order("name"),
+      db.from("customers").select("id,name,phone,email,tax_id,address").eq("store_id",activeStoreId).order("name"),
+      db.from("categories").select("id,name").eq("store_id",activeStoreId).eq("active",true).order("name"),
+      db.from("suppliers").select("id,name").eq("store_id",activeStoreId).eq("active",true).order("name")
+    ]);
+    const err=[pr,cu,ca,su].find(x=>x.error);if(err){message("appMessage","Error al cargar datos base: "+err.error.message);return;}
+    productsCache=pr.data||[];customersCache=cu.data||[];categoriesCache=ca.data||[];
+    fillSelect("posCustomer",customersCache,"Público general",x=>x.name);
+    fillSelect("customerReceivable",receivablesCache.filter(x=>Number(x.balance)>0),"Selecciona cuenta",x=>`${x.customers?.name||"Cliente"} · ${money(x.balance)}`);
+    fillSelect("chargeCustomer",customersCache,"Selecciona cliente",x=>x.name);
+    fillSelect("deliveryCustomer",customersCache,"Sin vincular",x=>x.name);
+    fillSelect("prodCategory",categoriesCache,"Sin categoría",x=>x.name);
+    fillSelect("prodSupplier",su.data||[],"Sin proveedor",x=>x.name);
+    fillSelect("purchaseSupplier",su.data||[],"Compra sin proveedor",x=>x.name);
+    fillSelect("countProduct",productsCache,"Selecciona producto",x=>x.name);
+    fillSelect("purchaseProduct",productsCache,"Selecciona producto",x=>`${x.name} · ${x.sku||"sin SKU"}`);
+    fillSelect("cashRegister",cashRegistersCache,"Selecciona caja",x=>x.name);
+    renderProducts();renderPosProducts();renderWebProducts();
+  }
+  function renderProducts(){
+    const q=($("productSearch")?.value||"").toLowerCase();
+    const list=productsCache.filter(p=>(p.name+" "+(p.sku||"")+" "+(p.barcode||"")).toLowerCase().includes(q));
+    $("productRows").innerHTML=list.length?list.map(p=>`<tr><td><b>${safe(p.name)}</b></td><td>${safe(p.sku||"—")}<br>${safe(p.barcode||"")}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${Number(p.stock).toLocaleString("es-MX")} ${safe(p.unit)}</td><td>${Number(p.min_stock).toLocaleString("es-MX")}</td><td><span class="status ${p.stock<=p.min_stock?"overdue":"paid"}">${p.stock<=p.min_stock?"Reabastecer":"Disponible"}</span></td><td><button class="soft-btn" type="button" data-edit-product="${safe(p.id)}">Editar</button></td></tr>`).join(""):'<tr><td colspan="8">No hay productos registrados.</td></tr>';
+  }
+  function renderPosProducts(){
+    const q=($("posSearch")?.value||"").toLowerCase();
+    const list=productsCache.filter(p=>(p.name+" "+(p.sku||"")+" "+(p.barcode||"")).toLowerCase().includes(q)).slice(0,60);
+    $("posProductRows").innerHTML=list.map(p=>`<tr><td><b>${safe(p.name)}</b><br><span class="hint">${safe(p.sku||p.barcode||"")}</span></td><td>${money(p.price)}</td><td>${Number(p.stock).toLocaleString("es-MX")}</td><td><button class="action-btn" data-add-product="${safe(p.id)}">Agregar</button></td></tr>`).join("")||'<tr><td colspan="4">Sin coincidencias.</td></tr>';
+  }
+  async function addToCart(productId){
+    const p=productsCache.find(x=>x.id===productId);if(!p)return;
+    const {data,error}=await db.from("product_units").select("unit_code,conversion_factor,price_override,is_default").eq("store_id",activeStoreId).eq("product_id",p.id).order("is_default",{ascending:false});
+    if(error){message("posMessage","No se pudo consultar la unidad: "+error.message);return;}
+    const u=(data||[])[0];if(!u){message("posMessage","El producto no tiene unidad configurada.");return;}
+    const existing=cart.find(x=>x.product_id===p.id&&x.unit_code===u.unit_code);
+    if(existing)existing.quantity+=1;else cart.push({product_id:p.id,product_name:p.name,unit_code:u.unit_code,conversion_factor:Number(u.conversion_factor),unit_price:Number(u.price_override??(p.price*Number(u.conversion_factor))),quantity:1,unit_cost:Number(p.cost),tax_rate:Number(p.tax_rate||0),allow_fraction:p.allow_fraction});
+    renderCart();
+  }
+  function cartTotals(){
+    const mode=$("posTaxMode").value,discount=Math.max(0,Number($("posDiscount").value||0));
+    let gross=0,tax=0;
+    cart.forEach(i=>{const line=i.quantity*i.unit_price;gross+=line;tax+=mode==="included"?(line-line/(1+i.tax_rate/100)):line*i.tax_rate/100;});
+    const total=Math.max(0,mode==="included"?gross-discount:gross+tax-discount);
+    return {gross,tax,total,discount};
+  }
+  function renderCart(){
+    $("cartRows").innerHTML=cart.length?cart.map((i,n)=>`<div class="cart-line"><div><b>${safe(i.product_name)}</b><br><span class="hint">${safe(i.unit_code)} · ${money(i.unit_price)}</span></div><div><input data-qty="${n}" type="number" min="${i.allow_fraction?".001":"1"}" step="${i.allow_fraction?".001":"1"}" value="${i.quantity}" style="width:82px;padding:6px"></div><button data-remove-cart="${n}">Quitar</button></div>`).join(""):'<p class="hint">Agrega productos para comenzar.</p>';
+    const t=cartTotals();$("posTotal").textContent=money(t.total);$("posPaid").value=t.total.toFixed(2);
+  }
+  async function loadPurchases(){
+    const {data,error}=await db.from("purchases").select("id,supplier_invoice,total,status,created_at,suppliers(name)").eq("store_id",activeStoreId).order("created_at",{ascending:false}).limit(100);
+    if(error){$("purchaseRows").innerHTML=`<tr><td colspan="5">${safe(error.message)}</td></tr>`;return;}
+    purchasesCache=data||[];$("purchaseRows").innerHTML=purchasesCache.map(x=>`<tr><td>${new Date(x.created_at).toLocaleDateString("es-MX")}</td><td>${safe(x.suppliers?.name||"—")}</td><td>${safe(x.supplier_invoice||"—")}</td><td>${money(x.total)}</td><td>${safe(x.status)}</td></tr>`).join("")||'<tr><td colspan="5">Sin compras.</td></tr>';
+  }
+  async function loadReceivables(){
+    const {data,error}=await db.from("customer_receivables").select("id,customer_id,description,amount,amount_paid,balance,due_date,status,created_at,customers(name)").eq("store_id",activeStoreId).order("created_at",{ascending:false});
+    if(error){$("receivableRows").innerHTML=`<tr><td colspan="7">${safe(error.message)}</td></tr>`;return;}
+    receivablesCache=data||[];
+    $("receivableRows").innerHTML=receivablesCache.map(x=>`<tr><td>${safe(x.customers?.name||"Cliente")}</td><td>${safe(x.description)}</td><td>${money(x.amount)}</td><td>${money(x.amount_paid)}</td><td><b>${money(x.balance)}</b></td><td>${safe(x.due_date||"—")}</td><td>${safe(x.status)}</td></tr>`).join("")||'<tr><td colspan="7">No hay cuentas por cobrar.</td></tr>';
+    fillSelect("customerReceivable",receivablesCache.filter(x=>Number(x.balance)>0),"Selecciona cuenta",x=>`${x.customers?.name||"Cliente"} · ${money(x.balance)}`);
+    $("customerRows").innerHTML=customersCache.map(x=>`<tr><td>${safe(x.name)}</td><td>${safe(x.phone||"—")}</td><td>${safe(x.email||"—")}</td></tr>`).join("")||'<tr><td colspan="3">Sin clientes.</td></tr>';
+  }
+  async function loadCash(){
+    if(!activeStoreId)return;
+    const [regs,sessions]=await Promise.all([
+      db.from("cash_registers").select("id,name,active").eq("store_id",activeStoreId).eq("active",true),
+      db.from("cash_sessions").select("id,register_id,opening_amount,opened_at,status,cash_registers(name)").eq("store_id",activeStoreId).eq("status","open").order("opened_at",{ascending:false}).limit(1)
+    ]);
+    if(regs.error||sessions.error){$("cashSessionInfo").textContent=(regs.error||sessions.error).message;return;}
+    cashRegistersCache=regs.data||[];fillSelect("cashRegister",cashRegistersCache,"Selecciona caja",x=>x.name);
+    const active=(sessions.data||[])[0];cashSessionId=active?.id||null;
+    $("cashStatus").textContent=active?"Caja abierta":"Caja cerrada";
+    $("cashSessionInfo").textContent=active?`Turno abierto en ${active.cash_registers?.name||"Caja"} desde ${new Date(active.opened_at).toLocaleString("es-MX")} · Fondo ${money(active.opening_amount)}`:"No hay turno abierto.";
+  }
+  async function loadExpenses(){
+    const {data,error}=await db.from("expenses").select("expense_date,category,description,payment_method,amount").eq("store_id",activeStoreId).order("expense_date",{ascending:false}).limit(150);
+    $("expenseRows").innerHTML=error?`<tr><td colspan="5">${safe(error.message)}</td></tr>`:(data||[]).map(x=>`<tr><td>${safe(x.expense_date)}</td><td>${safe(x.category)}</td><td>${safe(x.description)}</td><td>${safe(x.payment_method)}</td><td>${money(x.amount)}</td></tr>`).join("")||'<tr><td colspan="5">Sin gastos registrados.</td></tr>';
+  }
+  async function loadDeliveries(){
+    const {data,error}=await db.from("deliveries").select("id,recipient_name,phone,address,delivery_date,delivery_window,driver_name,freight,status").eq("store_id",activeStoreId).order("created_at",{ascending:false}).limit(100);
+    $("deliveryRows").innerHTML=error?`<tr><td colspan="7">${safe(error.message)}</td></tr>`:(data||[]).map(x=>`<tr><td>${safe(x.delivery_date||"Sin fecha")}<br>${safe(x.delivery_window||"")}</td><td>${safe(x.recipient_name)}<br>${safe(x.phone||"")}</td><td>${safe(x.address)}</td><td>${safe(x.driver_name||"—")}</td><td>${money(x.freight)}</td><td>${safe(x.status)}</td><td><select data-delivery-status="${safe(x.id)}"><option value="pending" ${x.status==="pending"?"selected":""}>Pendiente</option><option value="scheduled" ${x.status==="scheduled"?"selected":""}>Programada</option><option value="in_transit" ${x.status==="in_transit"?"selected":""}>En camino</option><option value="delivered" ${x.status==="delivered"?"selected":""}>Entregada</option><option value="cancelled" ${x.status==="cancelled"?"selected":""}>Cancelada</option></select></td></tr>`).join("")||'<tr><td colspan="7">No hay entregas programadas.</td></tr>';
+  }
+  async function loadWebSettings(){
+    const [settings,products]=await Promise.all([
+      db.from("store_settings").select("web_enabled,web_storefront_title,web_storefront_description,web_contact_phone,web_price_mode").eq("store_id",activeStoreId).single(),
+      db.from("products").select("id,name,price,web_price,web_image_url,web_published,web_sort_order").eq("store_id",activeStoreId).eq("active",true).order("name")
+    ]);
+    if(!settings.error){const x=settings.data;$("webEnabled").value=String(x.web_enabled);$("webPriceMode").value=x.web_price_mode||"product";$("webTitle").value=x.web_storefront_title||"La Finca";$("webPhone").value=x.web_contact_phone||"6421128745";$("webDescription").value=x.web_storefront_description||"";}
+    if(!products.error){$("webProductRows").innerHTML=(products.data||[]).map(x=>`<tr><td>${safe(x.name)}</td><td>${money(x.price)}</td><td><input data-web-price="${safe(x.id)}" type="number" min="0" step=".01" value="${x.web_price??""}" placeholder="Usar precio POS"></td><td><input data-web-image="${safe(x.id)}" value="${safe(x.web_image_url||"")}" placeholder="https://…"></td><td><input data-web-published="${safe(x.id)}" type="checkbox" ${x.web_published?"checked":""}></td><td><input data-web-order="${safe(x.id)}" type="number" value="${x.web_sort_order||0}" style="width:70px"></td><td><button class="soft-btn" data-save-web="${safe(x.id)}">Guardar</button></td></tr>`).join("")||'<tr><td colspan="7">No hay productos.</td></tr>';}
+  }
+  async function loadTeam(){
+    const {data,error}=await db.from("store_members").select("user_id,role,active,created_at").eq("store_id",activeStoreId).order("created_at");
+    $("teamRows").innerHTML=error?`<tr><td colspan="4">${safe(error.message)}</td></tr>`:(data||[]).map(x=>`<tr><td><code>${safe(x.user_id)}</code></td><td>${safe(x.role)}</td><td>${x.active?"Activo":"Inactivo"}</td><td><button class="soft-btn" data-team-toggle="${safe(x.user_id)}" data-active="${x.active}">${x.active?"Desactivar":"Activar"}</button></td></tr>`).join("")||'<tr><td colspan="4">Sin miembros.</td></tr>';
+  }
+  async function loadAudit(){
+    const {data,error}=await db.from("audit_events").select("created_at,actor_id,action,table_name,record_id").eq("store_id",activeStoreId).order("created_at",{ascending:false}).limit(100);
+    $("auditRows").innerHTML=error?`<tr><td colspan="5">${safe(error.message)}</td></tr>`:(data||[]).map(x=>`<tr><td>${new Date(x.created_at).toLocaleString("es-MX")}</td><td>${safe(x.actor_id||"Sistema")}</td><td>${safe(x.action)}</td><td>${safe(x.table_name)}</td><td>${safe(x.record_id||"—")}</td></tr>`).join("")||'<tr><td colspan="5">Aún no hay eventos registrados.</td></tr>';
+  }
+  async function loadDashboardData(){
+    const [sales,products,expenses,receivables]=await Promise.all([
+      db.from("sales").select("id,total,created_at,status").eq("store_id",activeStoreId).eq("status","completed").order("created_at",{ascending:false}).limit(1000),
+      db.from("products").select("id,name,stock,min_stock,cost").eq("store_id",activeStoreId).eq("active",true),
+      db.from("expenses").select("amount,expense_date").eq("store_id",activeStoreId),
+      db.from("customer_receivables").select("balance").eq("store_id",activeStoreId).gt("balance",0)
+    ]);
+    salesForReports=sales.data||[];productsCache=products.data?.length?products.data:productsCache;
+    const now=new Date(),today=now.toLocaleDateString("en-CA"),month=today.slice(0,7);
+    const todays=salesForReports.filter(x=>x.created_at.slice(0,10)===today).reduce((a,x)=>a+Number(x.total),0);
+    const monthly=salesForReports.filter(x=>x.created_at.slice(0,7)===month).reduce((a,x)=>a+Number(x.total),0);
+    const low=products.data||[];const exp=(expenses.data||[]).filter(x=>x.expense_date.slice(0,7)===month).reduce((a,x)=>a+Number(x.amount),0);
+    const rec=(receivables.data||[]).reduce((a,x)=>a+Number(x.balance),0);
+    $("dashSalesToday").textContent=money(todays);$("dashSalesMonth").textContent=money(monthly);$("dashExpenses").textContent=money(exp);$("dashReceivable").textContent=money(rec);
+    $("dashLowStock").textContent=String(low.filter(x=>Number(x.stock)<=Number(x.min_stock)).length);
+    const lowRows=low.filter(x=>Number(x.stock)<=Number(x.min_stock)).slice(0,8);
+    $("lowStockList").innerHTML=lowRows.length?lowRows.map(x=>`<div style="padding:6px 0;border-bottom:1px solid #eee7e0"><b>${safe(x.name)}</b> · ${Number(x.stock)} disponibles (mín. ${Number(x.min_stock)})</div>`).join(""):"No hay alertas de inventario.";
+    const monthIds=salesForReports.filter(x=>x.created_at.slice(0,7)===month).map(x=>x.id);
+    if(monthIds.length){
+      const {data:items}=await db.from("sale_items").select("quantity,unit_cost").eq("store_id",activeStoreId).in("sale_id",monthIds);
+      const cost=(items||[]).reduce((a,x)=>a+Number(x.quantity)*Number(x.unit_cost),0);
+      $("dashGrossProfit").textContent=money(monthly-cost);
+    }else $("dashGrossProfit").textContent=money(0);
+  }
+  async function renderReports(){
+    const {data:sales}=await db.from("sales").select("id,ticket_number,total,created_at,status").eq("store_id",activeStoreId).eq("status","completed").order("created_at",{ascending:false}).limit(500);
+    const rows=sales||[];const ids=rows.map(x=>x.id);
+    let items=[];
+    if(ids.length){const r=await db.from("sale_items").select("product_name,quantity,unit_cost,line_total,sale_id").eq("store_id",activeStoreId).in("sale_id",ids);items=r.data||[];}
+    const total=rows.reduce((a,x)=>a+Number(x.total),0),cost=items.reduce((a,x)=>a+Number(x.quantity)*Number(x.unit_cost),0);
+    $("reportSaleCount").textContent=String(rows.length);$("reportAverage").textContent=money(rows.length?total/rows.length:0);$("reportCost").textContent=money(cost);$("reportProfit").textContent=money(total-cost);
+    const grouped={};items.forEach(x=>{const k=x.product_name;grouped[k]??={qty:0,sales:0};grouped[k].qty+=Number(x.quantity);grouped[k].sales+=Number(x.line_total);});
+    $("topProductRows").innerHTML=Object.entries(grouped).sort((a,b)=>b[1].qty-a[1].qty).slice(0,10).map(([k,v])=>`<tr><td>${safe(k)}</td><td>${v.qty.toLocaleString("es-MX")}</td><td>${money(v.sales)}</td></tr>`).join("")||'<tr><td colspan="3">Sin ventas.</td></tr>';
+    $("exportSalesCsv").onclick=()=>{const csv=["Folio,Fecha,Total,Estado",...rows.map(x=>[x.ticket_number||"",x.created_at,x.total,x.status].map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="la-finca-ventas.csv";a.click();URL.revokeObjectURL(a.href);};
+  }
+  async function renderDashboard(){await loadDashboardData();}
+  // Forms and actions
+  $("workspaceNav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view);});
+  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.go)));
+  $("refreshDashboard").onclick=renderDashboard;$("reloadProducts").onclick=loadCoreData;$("productSearch").oninput=renderProducts;$("posSearch").oninput=renderPosProducts;
+  $("productRows").addEventListener("click",async e=>{
+    const btn=e.target.closest("[data-edit-product]");if(!btn)return;
+    const p=productsCache.find(x=>x.id===btn.dataset.editProduct);if(!p)return;
+    const priceText=prompt("Precio de venta para "+p.name,Number(p.price).toFixed(2));if(priceText===null)return;
+    const costText=prompt("Costo unitario",Number(p.cost||0).toFixed(2));if(costText===null)return;
+    const minText=prompt("Existencia mínima",Number(p.min_stock||0).toString());if(minText===null)return;
+    const price=Number(priceText),cost=Number(costText),min=Number(minText);
+    if(!Number.isFinite(price)||price<0||!Number.isFinite(cost)||cost<0||!Number.isFinite(min)||min<0){message("appMessage","Precio, costo y mínimo deben ser números válidos y no negativos.");return;}
+    const {error}=await db.from("products").update({price,cost,min_stock:min}).eq("id",p.id).eq("store_id",activeStoreId);
+    if(error){message("appMessage","No se pudo actualizar el producto: "+error.message);return;}
+    message("appMessage","Precio, costo y mínimo actualizados.","success");await loadCoreData();await renderDashboard();
+  });
+  $("posSearch").addEventListener("keydown",async e=>{
+    if(e.key!=="Enter")return;
+    const term=$("posSearch").value.trim().toLocaleLowerCase("es-MX");if(!term)return;
+    const match=productsCache.find(p=>(p.barcode||"").toLocaleLowerCase("es-MX")===term||(p.sku||"").toLocaleLowerCase("es-MX")===term);
+    if(match){e.preventDefault();await addToCart(match.id);$("posSearch").value="";renderPosProducts();}
+  });
+  $("posProductRows").addEventListener("click",e=>{const b=e.target.closest("[data-add-product]");if(b)addToCart(b.dataset.addProduct);});
+  $("cartRows").addEventListener("change",e=>{const n=e.target.dataset.qty;if(n!==undefined){const v=Number(e.target.value);if(v>0)cart[Number(n)].quantity=v;renderCart();}});
+  $("cartRows").addEventListener("click",e=>{const b=e.target.closest("[data-remove-cart]");if(b){cart.splice(Number(b.dataset.removeCart),1);renderCart();}});
+  $("posDiscount").oninput=renderCart;$("posTaxMode").onchange=renderCart;
+  $("checkoutBtn").onclick=async()=>{
+    if(!cart.length){message("posMessage","Agrega al menos un producto.");return;}
+    if(!cashSessionId){message("posMessage","Primero abre la caja.");showView("cashView");return;}
+    const t=cartTotals(),paid=Number($("posPaid").value||t.total);
+    if(paid<t.total){message("posMessage","El importe recibido no cubre el total. Las ventas a crédito requieren el módulo de cuentas por cobrar.");return;}
+    const btn=$("checkoutBtn");busy(btn,true,"Procesando venta…");
+    const {data,error}=await db.rpc("complete_sale",{p_store_id:activeStoreId,p_session_id:cashSessionId,p_items:cart.map(x=>({product_id:x.product_id,unit_code:x.unit_code,quantity:x.quantity})),p_payments:[{method:$("posPaymentMethod").value,amount:paid}],p_customer_id:$("posCustomer").value||null,p_discount:t.discount,p_tax_mode:$("posTaxMode").value,p_notes:null});
+    busy(btn,false,"Cobrar e imprimir ticket");
+    if(error){message("posMessage","No se pudo completar la venta: "+error.message);return;}
+    const saleId=data;cart=[];$("posPaid").value="";renderCart();message("posMessage","Venta registrada correctamente.","success");
+    await Promise.all([loadCoreData(),loadSales(),loadCash(),renderDashboard(),renderReports()]);
+    openReceipt(saleId);
+  };
+  $("stockCountForm").onsubmit=async e=>{
+    e.preventDefault();const productId=$("countProduct").value;
+    const {error}=await db.rpc("apply_stock_count",{p_store_id:activeStoreId,p_items:[{product_id:productId,counted_stock:Number($("countQuantity").value)}],p_notes:$("countNotes").value.trim()||"Conteo físico desde POS"});
+    if(error){message("appMessage","No se pudo aplicar el conteo: "+error.message);return;}e.target.reset();message("appMessage","Conteo aplicado y movimiento registrado.","success");await loadCoreData();await renderDashboard();
+  };
+  $("productForm").onsubmit=async e=>{
+    e.preventDefault();const payload={store_id:activeStoreId,name:$("prodName").value.trim(),sku:$("prodSku").value.trim()||null,barcode:$("prodBarcode").value.trim()||null,category_id:$("prodCategory").value||null,supplier_id:$("prodSupplier").value||null,unit:$("prodUnit").value,cost:Number($("prodCost").value||0),price:Number($("prodPrice").value),stock:Number($("prodStock").value||0),min_stock:Number($("prodMin").value||0),tax_rate:Number($("prodTax").value||0),allow_fraction:$("prodFraction").value==="true",track_inventory:true,active:true};
+    const {error}=await db.from("products").insert(payload);if(error){message("appMessage","No se pudo guardar el producto: "+error.message);return;}e.target.reset();message("appMessage","Producto guardado.","success");await loadCoreData();
+  };
+  $("purchaseProduct").onchange=()=>{const p=productsCache.find(x=>x.id===$("purchaseProduct").value);if(p)$("purchaseCost").value=Number(p.cost||0).toFixed(2);};
+  $("purchaseForm").onsubmit=async e=>{
+    e.preventDefault();const {data,error}=await db.rpc("receive_purchase",{p_store_id:activeStoreId,p_supplier_id:$("purchaseSupplier").value||null,p_items:[{product_id:$("purchaseProduct").value,quantity:Number($("purchaseQty").value),unit_cost:Number($("purchaseCost").value)}],p_supplier_invoice:$("purchaseInvoice").value.trim()||null,p_notes:$("purchaseNotes").value.trim()||null});
+    if(error){message("appMessage","No se pudo recibir la compra: "+error.message);return;}e.target.reset();message("appMessage","Compra recibida; inventario y cuenta por pagar actualizados.","success");await Promise.all([loadCoreData(),loadPurchases(),loadSupplierData(),renderDashboard()]);
+  };
+  $("customerForm").onsubmit=async e=>{
+    e.preventDefault();const {error}=await db.from("customers").insert({store_id:activeStoreId,name:$("customerName").value.trim(),phone:$("customerPhone").value.trim()||null,email:$("customerEmail").value.trim()||null,tax_id:$("customerTax").value.trim()||null,address:$("customerAddress").value.trim()||null});
+    if(error){message("customerMessage",error.message);return;}e.target.reset();message("customerMessage","Cliente registrado.","success");await loadCoreData();await loadReceivables();
+  };
+  $("chargeForm").onsubmit=async e=>{
+    e.preventDefault();const {error}=await db.rpc("create_customer_charge",{p_store_id:activeStoreId,p_customer_id:$("chargeCustomer").value,p_description:$("chargeDescription").value.trim(),p_amount:Number($("chargeAmount").value),p_due_date:$("chargeDue").value||null});
+    if(error){message("customerMessage",error.message);return;}e.target.reset();message("customerMessage","Cargo registrado en la cuenta del cliente.","success");await loadReceivables();await renderDashboard();
+  };
+  $("customerPaymentForm").onsubmit=async e=>{
+    e.preventDefault();const {error}=await db.rpc("register_customer_payment",{p_store_id:activeStoreId,p_receivable_id:$("customerReceivable").value,p_amount:Number($("customerPayAmount").value),p_payment_method:$("customerPayMethod").value,p_reference:$("customerPayRef").value.trim()||null,p_notes:null});
+    if(error){message("customerMessage",error.message);return;}e.target.reset();message("customerMessage","Abono registrado.","success");await loadReceivables();await renderDashboard();
+  };
+  $("openCashForm").onsubmit=async e=>{
+    e.preventDefault();const {error}=await db.rpc("open_cash_session",{p_store_id:activeStoreId,p_register_id:$("cashRegister").value,p_opening_amount:Number($("openingAmount").value||0)});
+    if(error){message("cashMessage",error.message);return;}message("cashMessage","Caja abierta correctamente.","success");await loadCash();
+  };
+  $("cashMovementForm").onsubmit=async e=>{
+    e.preventDefault();if(!cashSessionId){message("cashMessage","No hay caja abierta.");return;}
+    const {error}=await db.from("cash_movements").insert({store_id:activeStoreId,session_id:cashSessionId,movement_type:$("cashMoveType").value,amount:Number($("cashMoveAmount").value),description:$("cashMoveDescription").value.trim()});
+    if(error){message("cashMessage",error.message);return;}e.target.reset();message("cashMessage","Movimiento de caja guardado.","success");
+  };
+  $("closeCashForm").onsubmit=async e=>{
+    e.preventDefault();if(!cashSessionId){message("cashMessage","No hay turno abierto.");return;}
+    const {data,error}=await db.rpc("close_cash_session",{p_session_id:cashSessionId,p_counted_amount:Number($("closingAmount").value)});
+    if(error){message("cashMessage",error.message);return;}cashSessionId=null;message("cashMessage",`Corte realizado. Diferencia: ${money(data.difference)}`,"success");await loadCash();
+  };
+  $("expenseForm").onsubmit=async e=>{
+    e.preventDefault();const {data:userData}=await db.auth.getUser();
+    const {error}=await db.from("expenses").insert({store_id:activeStoreId,category:$("expenseCategory").value,description:$("expenseDescription").value.trim(),amount:Number($("expenseAmount").value),payment_method:$("expenseMethod").value,expense_date:$("expenseDate").value,created_by:userData.user.id});
+    if(error){message("expenseMessage",error.message);return;}e.target.reset();$("expenseDate").value=new Date().toLocaleDateString("en-CA");message("expenseMessage","Gasto registrado.","success");await loadExpenses();await renderDashboard();
+  };
+  $("deliveryForm").onsubmit=async e=>{
+    e.preventDefault();const c=customersCache.find(x=>x.id===$("deliveryCustomer").value);
+    const {error}=await db.from("deliveries").insert({store_id:activeStoreId,customer_id:c?.id||null,recipient_name:$("deliveryRecipient").value.trim(),phone:$("deliveryPhone").value.trim()||c?.phone||null,address:$("deliveryAddress").value.trim(),delivery_date:$("deliveryDate").value||null,delivery_window:$("deliveryWindow").value.trim()||null,driver_name:$("deliveryDriver").value.trim()||null,freight:Number($("deliveryFreight").value||0),notes:$("deliveryNotes").value.trim()||null});
+    if(error){message("deliveryMessage",error.message);return;}e.target.reset();message("deliveryMessage","Entrega programada.","success");await loadDeliveries();
+  };
+  $("deliveryRows").addEventListener("change",async e=>{
+    const id=e.target.dataset.deliveryStatus;if(!id)return;
+    const status=e.target.value,patch={status,updated_at:new Date().toISOString()};if(status==="delivered")patch.delivered_at=new Date().toISOString();
+    const {error}=await db.from("deliveries").update(patch).eq("id",id).eq("store_id",activeStoreId);
+    if(error)message("deliveryMessage",error.message);else message("deliveryMessage","Estado de entrega actualizado.","success");
+  });
+  $("webSettingsForm").onsubmit=async e=>{
+    e.preventDefault();const {error}=await db.from("store_settings").update({web_enabled:$("webEnabled").value==="true",web_price_mode:$("webPriceMode").value,web_storefront_title:$("webTitle").value.trim(),web_storefront_description:$("webDescription").value.trim(),web_contact_phone:$("webPhone").value.trim()}).eq("store_id",activeStoreId);
+    if(error){message("webMessage",error.message);return;}message("webMessage","Configuración web guardada.","success");
+  };
+  function renderWebProducts(){/* populated by loadWebSettings */}
+  $("webProductRows").addEventListener("click",async e=>{
+    const b=e.target.closest("[data-save-web]");if(!b)return;const id=b.dataset.saveWeb;
+    const price=document.querySelector(`[data-web-price="${id}"]`).value,image=document.querySelector(`[data-web-image="${id}"]`).value,published=document.querySelector(`[data-web-published="${id}"]`).checked,order=Number(document.querySelector(`[data-web-order="${id}"]`).value||0);
+    const {error}=await db.from("products").update({web_price:price===""?null:Number(price),web_image_url:image||null,web_published:published,web_sort_order:order,web_published_at:published?new Date().toISOString():null}).eq("id",id).eq("store_id",activeStoreId);
+    if(error)message("webMessage",error.message);else message("webMessage","Producto web actualizado.","success");
+  });
+  $("teamForm").onsubmit=async e=>{
+    e.preventDefault();const {error}=await db.from("store_members").upsert({store_id:activeStoreId,user_id:$("teamUserId").value.trim(),role:$("teamRole").value,active:true},{onConflict:"store_id,user_id"});
+    if(error){message("teamMessage",error.message);return;}e.target.reset();message("teamMessage","Usuario vinculado. La cuenta debe existir previamente en Auth.","success");await loadTeam();
+  };
+  $("teamRows").addEventListener("click",async e=>{
+    const b=e.target.closest("[data-team-toggle]");if(!b)return;const active=b.dataset.active==="true";
+    const {error}=await db.from("store_members").update({active:!active}).eq("store_id",activeStoreId).eq("user_id",b.dataset.teamToggle);
+    if(error)message("teamMessage",error.message);else{message("teamMessage","Acceso actualizado.","success");await loadTeam();}
+  });
+  $("reloadPurchases").onclick=loadPurchases;$("reloadCustomers").onclick=async()=>{await loadCoreData();await loadReceivables();};
+  $("reloadCash").onclick=loadCash;$("reloadExpenses").onclick=loadExpenses;$("reloadDeliveries").onclick=loadDeliveries;
+  $("reloadWeb").onclick=loadWebSettings;$("reloadReports").onclick=renderReports;$("reloadTeam").onclick=loadTeam;$("reloadAudit").onclick=loadAudit;
+  $("reloadPurchases").onclick=loadPurchases;
+  $("expenseDate").value=new Date().toLocaleDateString("en-CA");
+  $("purchaseQty").step="0.001";
+
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault(); clearMessage("loginMessage");
+    const btn=$("loginBtn"); busy(btn,true,"Validando acceso…");
+    const { data, error } = await db.auth.signInWithPassword({
+      email:$("email").value.trim(), password:$("password").value
+    });
+    busy(btn,false,"Iniciar sesión");
+    if(error){ message("loginMessage", error.message==="Invalid login credentials" ? "Correo o contraseña incorrectos." : error.message); return; }
+    await showUser(data.user);
+  });
+
+  $("forgotBtn").addEventListener("click", async () => {
+    clearMessage("loginMessage");
+    const email=$("email").value.trim();
+    if(!email){ message("loginMessage","Escribe tu correo electrónico y vuelve a pulsar recuperación."); $("email").focus(); return; }
+    const { error }=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    if(error) message("loginMessage",error.message);
+    else message("loginMessage","Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña.","success");
+  });
+
+  $("initBtn").addEventListener("click", async () => {
+    clearMessage("appMessage");
+    const btn=$("initBtn"); busy(btn,true,"Creando sucursal…");
+    const { data, error }=await db.rpc("initialize_store",{
+      p_name:"La Finca - Materiales para la Construcción",
+      p_phone:"6421128745",
+      p_address:"Navojoa, Sonora"
+    });
+    busy(btn,false,"Crear sucursal y activar propietario");
+    if(error){ message("appMessage","No se pudo inicializar la sucursal: "+error.message); return; }
+    message("appMessage","Sucursal creada y cuenta vinculada. ID: "+data,"success");
+    const {data:{user}}=await db.auth.getUser();
+    if(user) await showUser(user);
+    message("appMessage","¡La Finca quedó inicializada! Tu cuenta ya está vinculada como propietario.","success");
+  });
+
+  $("refreshSales").addEventListener("click",loadSales);
+  $("salesRows").addEventListener("click",e=>{const btn=e.target.closest("[data-receipt]");if(btn)openReceipt(btn.dataset.receipt);});
+  $("saleSearch").addEventListener("input",renderSales);
+  $("logoutBtn").addEventListener("click", async () => {
+    const {error}=await db.auth.signOut();
+    if(error){ message("appMessage",error.message); return; }
+    $("appView").classList.add("hidden"); $("loginView").classList.remove("hidden");
+    activeStoreId=null; salesCache=[]; $("password").value=""; clearMessage("loginMessage");
+  });
+
+  db.auth.onAuthStateChange((event, session) => {
+    if(session?.user) setTimeout(()=>showUser(session.user),0);
+    else if(event==="SIGNED_OUT"){ $("appView").classList.add("hidden"); $("loginView").classList.remove("hidden"); }
+  });
+
+  db.auth.getSession().then(({data,error})=>{
+    if(error) message("loginMessage",error.message);
+    if(data.session?.user) showUser(data.session.user);
+  });
+})();
+</script>
+</body>
+</html>
