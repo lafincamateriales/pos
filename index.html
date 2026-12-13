@@ -113,6 +113,7 @@
     #posView>.module-grid{grid-template-columns:minmax(0,1.55fr) minmax(340px,.9fr);align-items:start;gap:16px}
     #posView>.module-grid>.module-card:last-child{position:sticky;top:82px;border-color:#d9c7b9;box-shadow:0 5px 20px rgba(50,35,25,.06)}
     #posSearch{font-size:15px!important;min-height:46px;padding:12px 14px}
+    #posProductRows td:nth-child(2),#posProductRows td:nth-child(2) *{color:#93431f!important;visibility:visible!important;opacity:1!important}
     #checkoutBtn{min-height:48px;font-size:13px!important}
     #memberTile,#setupTile{margin:0 0 16px}
     .message{border-radius:8px}
@@ -715,7 +716,12 @@ tr:last-child td{border-bottom:0!important}
   function renderPosProducts(){
     const q=($("posSearch")?.value||"").toLowerCase();
     const list=productsCache.filter(p=>(p.name+" "+(p.sku||"")+" "+(p.barcode||"")).toLowerCase().includes(q)).slice(0,60);
-    $("posProductRows").innerHTML=list.map(p=>`<tr><td><b>${safe(p.name)}</b><br><span class="hint">${safe(p.sku||p.barcode||"")}</span></td><td>${money(p.price)}</td><td>${Number(p.stock).toLocaleString("es-MX")}</td><td><button class="action-btn" data-add-product="${safe(p.id)}">Agregar</button></td></tr>`).join("")||'<tr><td colspan="4">Sin coincidencias.</td></tr>';
+    $("posProductRows").innerHTML=list.map(p=>{
+      const rawPrice=p.price;
+      const hasPrice=rawPrice!==null&&rawPrice!==undefined&&String(rawPrice).trim()!==""&&Number.isFinite(Number(rawPrice));
+      const priceLabel=hasPrice?money(Number(rawPrice)):"Sin precio";
+      return `<tr><td><b>${safe(p.name)}</b><br><span class="hint">${safe(p.sku||p.barcode||"")}</span></td><td><strong class="pos-product-price" style="display:inline-block!important;color:#93431f!important;font-size:14px!important;font-weight:850!important;white-space:nowrap!important;visibility:visible!important;opacity:1!important">${priceLabel}</strong></td><td>${Number(p.stock||0).toLocaleString("es-MX")}</td><td><button class="action-btn" data-add-product="${safe(p.id)}">Agregar</button></td></tr>`;
+    }).join("")||'<tr><td colspan="4">Sin coincidencias.</td></tr>';
   }
   async function addToCart(productId){
     const p=productsCache.find(x=>x.id===productId);if(!p)return;
@@ -734,7 +740,7 @@ tr:last-child td{border-bottom:0!important}
     return {gross,tax,total,discount};
   }
   function renderCart(){
-    $("cartRows").innerHTML=cart.length?cart.map((i,n)=>`<div class="cart-line"><div><b>${safe(i.product_name)}</b><br><span class="hint">${safe(i.unit_code)} · ${money(i.unit_price)}</span></div><div><input data-qty="${n}" type="number" min="${i.allow_fraction?".001":"1"}" step="${i.allow_fraction?".001":"1"}" value="${i.quantity}" style="width:82px;padding:6px"></div><button data-remove-cart="${n}">Quitar</button></div>`).join(""):'<p class="hint">Agrega productos para comenzar.</p>';
+    $("cartRows").innerHTML=cart.length?cart.map((i,n)=>`<div class="cart-line"><div><b>${safe(i.product_name)}</b><br><span class="hint">${safe(i.unit_code)} · <strong style="color:#93431f!important;font-weight:800!important">${money(i.unit_price)}</strong></span></div><div><input data-qty="${n}" type="number" min="${i.allow_fraction?".001":"1"}" step="${i.allow_fraction?".001":"1"}" value="${i.quantity}" style="width:82px;padding:6px"></div><button data-remove-cart="${n}">Quitar</button></div>`).join(""):'<p class="hint">Agrega productos para comenzar.</p>';
     const t=cartTotals();$("posTotal").textContent=money(t.total);$("posPaid").value=t.total.toFixed(2);
   }
   async function loadPurchases(){
