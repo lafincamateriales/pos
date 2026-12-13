@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1e1e1e">
-  <title>La Finca | Sistema Punto de Venta</title>
+  <title>La Finca | Sistema POS</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root{--cream:#e7dfd6;--terra:#b35a2e;--ink:#1e1e1e;--paper:#f7f4f0;--muted:#766e67;--line:#ded5cc}
@@ -209,67 +209,7 @@ tr:last-child td{border-bottom:0!important}
 @media(max-width:900px){:root{--sidebar:220px}#appView{padding-left:calc(var(--sidebar) + 22px)!important;padding-right:22px!important}#appView>.top{padding:0 22px!important}#posView>.module-grid{grid-template-columns:minmax(0,1.2fr) minmax(290px,.9fr)!important}}
 @media(max-width:700px){:root{--sidebar:0px}#appView{padding:128px 13px 28px!important}#appView>.top{height:62px;inset:0 0 auto 0;padding:0 14px!important}#appView>.top h2{font-size:15px!important}.workspace-nav{position:fixed!important;inset:62px 0 auto 0!important;width:100%!important;height:54px!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;padding:6px 9px!important;gap:5px!important;box-shadow:0 3px 10px rgba(20,30,23,.12)}.workspace-nav:before,.workspace-nav:after{display:none!important}.nav-btn{flex:0 0 auto!important;width:auto!important;min-height:39px!important;padding:8px 11px!important;white-space:nowrap}.nav-btn:before{display:none!important}.workspace-view>.module-head h3{font-size:21px!important}#posView>.module-grid{grid-template-columns:1fr!important}#posView>.module-grid>.module-card:last-child{position:static!important}.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.module-grid{grid-template-columns:1fr!important}.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.field-grid{grid-template-columns:1fr!important}.module-card,.tile{padding:15px!important}.stat{padding:15px!important;min-height:92px}.stat strong{font-size:21px!important}}
 @media(max-width:390px){.dashboard-stats,.stats{grid-template-columns:1fr 1fr!important}.stat strong{font-size:18px!important}#appView>.top{padding:0 10px!important}}
-
-  
-/* ===== LA FINCA POS / REDISEÑO VISUAL V2 ===== */
-:root{--lf-bg:#f4f6f3;--lf-panel:#fff;--lf-ink:#202923;--lf-muted:#78847b;--lf-line:#e5eae4;--lf-orange:#b35a2e;--lf-orange-dark:#91421f;--lf-sidebar:#202923;--sidebar:264px}
-html,body{background:var(--lf-bg)!important;color:var(--lf-ink)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important}
-body{display:block!important;min-height:100vh!important;padding:0!important;font-size:14px!important}
-.shell{width:100%!important;max-width:none!important;margin:0!important}
-/* Acceso renovado */
-body:has(#loginView:not(.hidden)){display:grid!important;place-items:center!important;padding:32px!important;background:linear-gradient(125deg,#202923 0%,#202923 48%,#f0f3ef 48%,#f0f3ef 100%)!important}
-body:has(#loginView:not(.hidden)) .shell{width:min(100%,1050px)!important;min-height:610px!important;display:grid!important;grid-template-columns:1.05fr .95fr!important;align-items:center!important;gap:40px!important;padding:54px!important;background:transparent!important}
-body:has(#loginView:not(.hidden)) .brand{display:block!important;text-align:left!important;color:#fff!important;margin:0!important;padding:0 24px!important}
-body:has(#loginView:not(.hidden)) .brand .mark{margin:0 0 28px!important;width:68px!important;height:68px!important;border-radius:19px!important;background:var(--lf-orange)!important;font-size:28px!important}
-body:has(#loginView:not(.hidden)) .brand h1{font-size:38px!important;letter-spacing:1.5px!important;color:#fff!important}
-body:has(#loginView:not(.hidden)) .brand p{max-width:340px!important;color:#c2ccc4!important;font-size:14px!important;line-height:1.7!important}
-body:has(#loginView:not(.hidden)) .brand:after{content:"VENTAS · INVENTARIO · COMPRAS · CLIENTES";display:block;max-width:360px;margin-top:46px;padding-top:20px;border-top:1px solid #465149;color:#aab7ad;font-size:10px;letter-spacing:1.7px;font-weight:800}
-#loginView{width:100%!important;max-width:440px!important;margin:0 auto!important;padding:42px!important;border:1px solid #e7ebe6!important;border-radius:20px!important;background:#fff!important;box-shadow:0 24px 80px rgba(15,28,19,.16)!important}
-#loginView h2{font-size:27px!important;letter-spacing:-.8px!important;color:#202923!important}
-#loginView .sub{font-size:13px!important;color:#7a857d!important;margin-bottom:28px!important}
-#loginView label{font-size:11px!important;color:#59665d!important}
-#loginView input{height:48px!important;border:1px solid #e1e7e1!important;border-radius:10px!important;background:#fbfcfa!important}
-#loginView .primary{height:49px!important;margin-top:26px!important;background:var(--lf-orange)!important;border-radius:10px!important;font-size:13px!important}
-#loginView .link{color:var(--lf-orange)!important}
-/* Aplicación: barra superior y navegación lateral */
-#appView{width:100%!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:100px 38px 50px calc(var(--sidebar) + 38px)!important;border:0!important;border-radius:0!important;background:var(--lf-bg)!important;box-shadow:none!important}
-#appView>.top{position:fixed!important;inset:0 0 auto var(--sidebar)!important;height:76px!important;z-index:40!important;display:flex!important;align-items:center!important;margin:0!important;padding:0 36px!important;background:#fff!important;border:0!important;border-bottom:1px solid var(--lf-line)!important;box-shadow:0 3px 14px rgba(24,40,28,.035)!important}
-#appView>.top h2{font-size:18px!important;font-weight:800!important;letter-spacing:-.5px!important;color:#202923!important}
-#appView>.top h2:before{content:"";display:inline-block;width:4px;height:23px;margin-right:12px;vertical-align:-6px;border-radius:5px;background:var(--lf-orange)}
-#appView>.top .welcome{color:#849087!important;font-size:12px!important}
-#appView>.top .logout{padding:10px 15px!important;border:1px solid var(--lf-line)!important;border-radius:9px!important;background:#f7f9f6!important;color:#46534a!important}
-.workspace-nav{position:fixed!important;z-index:50!important;inset:0 auto 0 0!important;width:var(--sidebar)!important;height:100vh!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;gap:5px!important;overflow-y:auto!important;margin:0!important;padding:25px 15px!important;border:0!important;border-radius:0!important;background:var(--lf-sidebar)!important;box-shadow:5px 0 25px rgba(17,28,20,.12)!important}
-.workspace-nav:before{content:"LA FINCA"!important;display:block!important;padding:7px 13px 3px!important;color:#fff!important;font-size:22px!important;font-weight:900!important;letter-spacing:1.5px!important}
-.workspace-nav:after{content:"MATERIALES PARA CONSTRUCCIÓN"!important;display:block!important;padding:0 13px 25px!important;color:#9eaaa1!important;font-size:9px!important;letter-spacing:1.1px!important}
-.nav-btn{width:100%!important;min-height:44px!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:12px!important;padding:10px 13px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#c1cbc3!important;text-align:left!important;font-size:12px!important;font-weight:650!important}
-.nav-btn:before{content:""!important;display:inline-grid!important;place-items:center!important;width:20px!important;flex:0 0 20px!important;color:#a6b2a8!important;font-size:16px!important}
-.nav-btn:nth-child(1):before{content:"⌂"!important}.nav-btn:nth-child(2):before{content:"▣"!important}.nav-btn:nth-child(3):before{content:"▦"!important}.nav-btn:nth-child(4):before{content:"⇩"!important}.nav-btn:nth-child(5):before{content:"♙"!important}.nav-btn:nth-child(6):before{content:"▤"!important}.nav-btn:nth-child(7):before{content:"↗"!important}.nav-btn:nth-child(8):before{content:"▱"!important}.nav-btn:nth-child(9):before{content:"◉"!important}.nav-btn:nth-child(10):before{content:"▥"!important}.nav-btn:nth-child(11):before{content:"♧"!important}.nav-btn:nth-child(12):before{content:"☷"!important}.nav-btn:nth-child(13):before{content:"♧"!important}.nav-btn:nth-child(14):before{content:"▧"!important}
-.nav-btn:hover{background:#303c34!important;color:#fff!important}.nav-btn.active{background:var(--lf-orange)!important;color:#fff!important;box-shadow:0 5px 14px rgba(179,90,46,.25)!important}.nav-btn.active:before{color:#fff!important}
-.workspace-view{margin:0 0 24px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
-.workspace-view>.module-head{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 22px!important;padding:0 0 17px!important;border-bottom:1px solid var(--lf-line)!important}
-.workspace-view>.module-head h3{font-size:25px!important;font-weight:850!important;letter-spacing:-.9px!important;color:#202923!important}
-.workspace-view>.module-head .hint{font-size:12px!important;color:#849087!important}
-#memberTile,#setupTile{margin:0 0 20px!important;border:1px solid var(--lf-line)!important;border-radius:13px!important;background:#fff!important}
-.module-card,.tile{padding:21px!important;border:1px solid var(--lf-line)!important;border-radius:13px!important;background:#fff!important;box-shadow:0 3px 14px rgba(25,40,29,.035)!important}
-.module-card h3,.tile h3{color:#303b33!important;font-size:14px!important;font-weight:800!important}
-.dashboard-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
-.stat{position:relative!important;min-height:112px!important;overflow:hidden!important;padding:19px!important;border:1px solid var(--lf-line)!important;border-radius:13px!important;background:#fff!important;box-shadow:0 3px 13px rgba(25,40,29,.03)!important}
-.stat:after{content:"";position:absolute;right:-18px;top:-22px;width:82px;height:82px;border-radius:50%;background:#f8eee8}
-.stat span,.stat strong{position:relative!important;z-index:1!important}.stat span{color:#7e8a81!important;font-size:11px!important;font-weight:700!important}.stat strong{display:block!important;margin-top:12px!important;color:#27332b!important;font-size:26px!important;font-weight:850!important;letter-spacing:-1px!important}
-.module-grid{gap:16px!important}.quick-actions{gap:9px!important}.quick-actions button{min-height:40px!important}
-button{border-radius:9px!important}.action-btn,.primary{background:var(--lf-orange)!important;color:#fff!important;border-color:var(--lf-orange)!important}.soft-btn,.secondary{background:#f5f7f4!important;color:#46534a!important;border:1px solid var(--lf-line)!important}
-input,select,textarea,.workspace-view input,.workspace-view select{min-height:42px!important;border:1px solid #dfe6df!important;border-radius:9px!important;background:#fff!important;color:#27332b!important;font-size:13px!important;box-shadow:none!important}
-label{color:#66736a!important;font-size:11px!important;font-weight:750!important}
-.table-wrap{overflow:auto!important;border:1px solid var(--lf-line)!important;border-radius:10px!important;background:#fff!important}table{border-collapse:separate!important;border-spacing:0!important;font-size:12px!important}th{padding:13px!important;background:#f7f9f6!important;color:#77837a!important;font-size:10px!important;font-weight:800!important}td{padding:12px!important;border-bottom:1px solid #edf1ec!important}
-#posView>.module-grid{grid-template-columns:minmax(0,1.55fr) minmax(340px,.9fr)!important;align-items:start!important;gap:18px!important}
-#posView>.module-grid>.module-card:last-child{position:sticky!important;top:94px!important;border-color:#ead9cf!important;box-shadow:0 8px 24px rgba(64,43,30,.07)!important}
-#posSearch{min-height:50px!important;font-size:14px!important;background:#fbfcfa!important} .cart-rows{min-height:180px!important;max-height:42vh!important}.checkout-total{border-top:1px solid var(--lf-line)!important;padding:18px 0!important}.checkout-total strong{font-size:32px!important;color:var(--lf-orange)!important}
-#receiptTile,#supplierModule{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
-@media(max-width:900px){:root{--sidebar:220px}#appView{padding-left:calc(var(--sidebar) + 22px)!important;padding-right:22px!important}#posView>.module-grid{grid-template-columns:minmax(0,1.2fr) minmax(280px,.9fr)!important}}
-@media(max-width:700px){body:has(#loginView:not(.hidden)){padding:14px!important;background:#202923!important}body:has(#loginView:not(.hidden)) .shell{display:flex!important;flex-direction:column!important;gap:20px!important;min-height:auto!important;padding:20px!important}body:has(#loginView:not(.hidden)) .brand{padding:0 5px!important}body:has(#loginView:not(.hidden)) .brand h1{font-size:28px!important}body:has(#loginView:not(.hidden)) .brand:after{display:none!important}#loginView{padding:26px!important}:root{--sidebar:0px}#appView{padding:126px 13px 28px!important}#appView>.top{inset:0 0 auto 0!important;height:62px!important;padding:0 14px!important}#appView>.top h2{font-size:15px!important}.workspace-nav{inset:62px 0 auto 0!important;width:100%!important;height:55px!important;flex-direction:row!important;overflow-x:auto!important;overflow-y:hidden!important;padding:6px 9px!important;gap:5px!important}.workspace-nav:before,.workspace-nav:after{display:none!important}.nav-btn{width:auto!important;min-height:40px!important;flex:0 0 auto!important;padding:8px 11px!important;white-space:nowrap!important}.nav-btn:before{display:none!important}#posView>.module-grid,.module-grid{grid-template-columns:1fr!important}#posView>.module-grid>.module-card:last-child{position:static!important}.dashboard-stats,.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.field-grid{grid-template-columns:1fr!important}.module-card,.tile{padding:15px!important}.workspace-view>.module-head h3{font-size:21px!important}}
-@media(max-width:390px){.dashboard-stats,.stats{grid-template-columns:1fr 1fr!important}.stat strong{font-size:19px!important}}
-
-</style>
+  </style>
 </head>
 <body>
   <main class="shell">
@@ -364,7 +304,7 @@ label{color:#66736a!important;font-size:11px!important;font-weight:750!important
           <form id="productForm"><div class="field-grid">
             <div><label for="prodName">Nombre *</label><input id="prodName" required maxlength="160"></div><div><label for="prodSku">SKU</label><input id="prodSku" maxlength="80"></div>
             <div><label for="prodBarcode">Código de barras</label><input id="prodBarcode" maxlength="80"></div><div><label for="prodCategory">Categoría</label><select id="prodCategory"><option value="">Sin categoría</option></select></div>
-            <div><label for="prodSupplier">Proveedor principal</label><select id="prodSupplier"><option value="">Sin proveedor</option></select></div><div><label for="prodUnit">Unidad base</label><select id="prodUnit"><option value="pieza">Pieza</option><option value="varilla">Varilla</option><option value="kilo">Kilogramo</option><option value="gramo">Gramo</option><option value="tonelada">Tonelada</option><option value="metro">Metro</option><option value="cm">Centímetro</option><option value="m2">Metro cuadrado</option><option value="m3">Metro cúbico</option><option value="litro">Litro</option><option value="mililitro">Mililitro</option><option value="bulto">Bulto</option><option value="saco">Saco</option><option value="caja">Caja</option><option value="cubeta">Cubeta</option><option value="paquete">Paquete</option><option value="rollo">Rollo</option></select></div>
+            <div><label for="prodSupplier">Proveedor principal</label><select id="prodSupplier"><option value="">Sin proveedor</option></select></div><div><label for="prodUnit">Unidad base</label><select id="prodUnit"><option value="pieza">Pieza</option><option value="varilla">Varilla</option><option value="bulto">Bulto</option><option value="saco">Saco</option><option value="caja">Caja</option><option value="cubeta">Cubeta</option><option value="rollo">Rollo</option><option value="paquete">Paquete</option><option value="kilo">Kilogramo</option><option value="gramo">Gramo</option><option value="tonelada">Tonelada</option><option value="litro">Litro</option><option value="mililitro">Mililitro</option><option value="metro">Metro</option><option value="cm">Centímetro</option><option value="m2">Metro cuadrado</option><option value="m3">Metro cúbico</option></select></div>
             <div><label for="prodCost">Costo</label><input id="prodCost" type="number" min="0" step=".01" value="0"></div><div><label for="prodPrice">Precio de venta *</label><input id="prodPrice" type="number" min="0" step=".01" required></div>
             <div><label for="prodStock">Existencia inicial</label><input id="prodStock" type="number" step=".001" value="0"></div><div><label for="prodMin">Existencia mínima</label><input id="prodMin" type="number" step=".001" value="0"></div>
             <div><label for="prodTax">IVA (%)</label><input id="prodTax" type="number" min="0" max="100" step=".01" value="16"></div><div><label for="prodPriceTax">Precio de venta</label><select id="prodPriceTax"><option value="false">No incluye IVA</option><option value="true">Ya incluye IVA</option></select></div><div><label for="prodFraction">Venta fraccionada</label><select id="prodFraction"><option value="true">Sí</option><option value="false">No, solo enteros</option></select></div>
@@ -524,8 +464,6 @@ label{color:#66736a!important;font-size:11px!important;font-weight:750!important
 
   const $ = id => document.getElementById(id);
   let activeStoreId = null;
-  let activeRole = null;
-  let allowedViews = new Set(["dashboardView"]);
   let salesCache = [];
   const money = n => new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN"}).format(Number(n||0));
   const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -620,7 +558,7 @@ label{color:#66736a!important;font-size:11px!important;font-weight:750!important
       <hr class="rule"><b>Forma de pago</b>${payRows}<div class="line"><span>Pagado</span><b>${money(s.amount_paid)}</b></div>${Number(s.change_due)>0?`<div class="line"><span>Cambio</span><b>${money(s.change_due)}</b></div>`:""}
       ${s.notes?`<hr class="rule"><div><b>Notas:</b> ${safe(s.notes)}</div>`:""}<hr class="rule"><div class="center thanks">¡Gracias por tu compra!</div><div class="center small">Conserva este recibo para cualquier aclaración.</div><div class="center small">Comprobante de venta · No es factura CFDI</div>
       <div class="actions"><button onclick="window.print()">Imprimir / Guardar PDF</button></div></body></html>`;
-    printWindow.document.open();printWindow.document.write(html);printWindow.document.close();printWindow.focus();
+    printWindow.document.open();printWindow.document.write(html);printWindow.document.close();
   }
 
 
@@ -717,6 +655,8 @@ label{color:#66736a!important;font-size:11px!important;font-weight:750!important
   let productsCache=[], customersCache=[], categoriesCache=[], purchasesCache=[], receivablesCache=[];
   let cart=[], cashSessionId=null, cashRegistersCache=[], salesForReports=[];
   const viewIds=["dashboardView","posView","productsView","purchasesView","customersView","cashView","expensesView","deliveriesView","webView","reportsView","teamView","auditView","supplierModule","receiptTile"];
+  let activeRole=null;
+  let allowedViews=new Set(["dashboardView"]);
   function applyRoleAccess(role){
     const access={
       owner:viewIds,
@@ -726,8 +666,8 @@ label{color:#66736a!important;font-size:11px!important;font-weight:750!important
       inventory:["dashboardView","productsView","purchasesView"]
     };
     allowedViews=new Set(access[role]||["dashboardView"]);
-    document.querySelectorAll(".nav-btn[data-view]").forEach(b=>{b.classList.toggle("hidden",!allowedViews.has(b.dataset.view));});
-    document.querySelectorAll("[data-go]").forEach(b=>{b.classList.toggle("hidden",!allowedViews.has(b.dataset.go));});
+    document.querySelectorAll(".nav-btn[data-view]").forEach(b=>b.classList.toggle("hidden",!allowedViews.has(b.dataset.view)));
+    document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("hidden",!allowedViews.has(b.dataset.go)));
   }
   function showView(id){
     if(!allowedViews.has(id)) id="dashboardView";
@@ -865,8 +805,8 @@ label{color:#66736a!important;font-size:11px!important;font-weight:750!important
     $("lowStockList").innerHTML=lowRows.length?lowRows.map(x=>`<div style="padding:6px 0;border-bottom:1px solid #eee7e0"><b>${safe(x.name)}</b> · ${Number(x.stock)} disponibles (mín. ${Number(x.min_stock)})</div>`).join(""):"No hay alertas de inventario.";
     const monthIds=salesForReports.filter(x=>x.created_at.slice(0,7)===month).map(x=>x.id);
     if(monthIds.length){
-      const {data:items}=await db.from("sale_items").select("quantity,unit_cost").eq("store_id",activeStoreId).in("sale_id",monthIds);
-      const cost=(items||[]).reduce((a,x)=>a+Number(x.quantity)*Number(x.unit_cost),0);
+      const {data:items}=await db.from("sale_items").select("quantity,base_quantity,unit_cost").eq("store_id",activeStoreId).in("sale_id",monthIds);
+      const cost=(items||[]).reduce((a,x)=>a+Number(x.base_quantity??x.quantity)*Number(x.unit_cost),0);
       $("dashGrossProfit").textContent=money(monthly-cost);
     }else $("dashGrossProfit").textContent=money(0);
   }
@@ -874,8 +814,8 @@ label{color:#66736a!important;font-size:11px!important;font-weight:750!important
     const {data:sales}=await db.from("sales").select("id,ticket_number,total,created_at,status").eq("store_id",activeStoreId).eq("status","completed").order("created_at",{ascending:false}).limit(500);
     const rows=sales||[];const ids=rows.map(x=>x.id);
     let items=[];
-    if(ids.length){const r=await db.from("sale_items").select("product_name,quantity,unit_cost,line_total,sale_id").eq("store_id",activeStoreId).in("sale_id",ids);items=r.data||[];}
-    const total=rows.reduce((a,x)=>a+Number(x.total),0),cost=items.reduce((a,x)=>a+Number(x.quantity)*Number(x.unit_cost),0);
+    if(ids.length){const r=await db.from("sale_items").select("product_name,quantity,base_quantity,unit_cost,line_total,sale_id").eq("store_id",activeStoreId).in("sale_id",ids);items=r.data||[];}
+    const total=rows.reduce((a,x)=>a+Number(x.total),0),cost=items.reduce((a,x)=>a+Number(x.base_quantity??x.quantity)*Number(x.unit_cost),0);
     $("reportSaleCount").textContent=String(rows.length);$("reportAverage").textContent=money(rows.length?total/rows.length:0);$("reportCost").textContent=money(cost);$("reportProfit").textContent=money(total-cost);
     const grouped={};items.forEach(x=>{const k=x.product_name;grouped[k]??={qty:0,sales:0};grouped[k].qty+=Number(x.quantity);grouped[k].sales+=Number(x.line_total);});
     $("topProductRows").innerHTML=Object.entries(grouped).sort((a,b)=>b[1].qty-a[1].qty).slice(0,10).map(([k,v])=>`<tr><td>${safe(k)}</td><td>${v.qty.toLocaleString("es-MX")}</td><td>${money(v.sales)}</td></tr>`).join("")||'<tr><td colspan="3">Sin ventas.</td></tr>';
@@ -911,10 +851,13 @@ label{color:#66736a!important;font-size:11px!important;font-weight:750!important
   $("checkoutBtn").onclick=async()=>{
     if(!cart.length){message("posMessage","Agrega al menos un producto.");return;}
     if(!cashSessionId){message("posMessage","Primero abre la caja.");showView("cashView");return;}
-    const t=cartTotals(),paid=Number($("posPaid").value||t.total);
+    const t=cartTotals(),method=$("posPaymentMethod").value,received=Number($("posPaid").value||t.total);
+    // El cambio solo aplica a efectivo; en tarjeta/transferencia se registra exactamente el total.
+    const paid=method==="cash"?received:t.total;
+    if(method!=="cash") $("posPaid").value=t.total.toFixed(2);
     if(paid<t.total){message("posMessage","El importe recibido no cubre el total. Las ventas a crédito requieren el módulo de cuentas por cobrar.");return;}
     const btn=$("checkoutBtn");busy(btn,true,"Procesando venta…");
-    const {data,error}=await db.rpc("complete_sale",{p_store_id:activeStoreId,p_session_id:cashSessionId,p_items:cart.map(x=>({product_id:x.product_id,unit_code:x.unit_code,quantity:x.quantity})),p_payments:[{method:$("posPaymentMethod").value,amount:paid}],p_customer_id:$("posCustomer").value||null,p_discount:t.discount,p_tax_mode:$("posTaxMode").value,p_notes:null});
+    const {data,error}=await db.rpc("complete_sale",{p_store_id:activeStoreId,p_session_id:cashSessionId,p_items:cart.map(x=>({product_id:x.product_id,unit_code:x.unit_code,quantity:x.quantity})),p_payments:[{method,amount:paid}],p_customer_id:$("posCustomer").value||null,p_discount:t.discount,p_tax_mode:$("posTaxMode").value,p_notes:null});
     busy(btn,false,"Cobrar e imprimir ticket");
     if(error){message("posMessage","No se pudo completar la venta: "+error.message);return;}
     const saleId=data;cart=[];$("posPaid").value="";renderCart();message("posMessage","Venta registrada correctamente.","success");
@@ -953,7 +896,11 @@ label{color:#66736a!important;font-size:11px!important;font-weight:750!important
   };
   $("cashMovementForm").onsubmit=async e=>{
     e.preventDefault();if(!cashSessionId){message("cashMessage","No hay caja abierta.");return;}
-    const {error}=await db.from("cash_movements").insert({store_id:activeStoreId,session_id:cashSessionId,movement_type:$("cashMoveType").value,amount:Number($("cashMoveAmount").value),description:$("cashMoveDescription").value.trim()});
+    const amount=Number($("cashMoveAmount").value);
+    if(!Number.isFinite(amount)||amount<=0){message("cashMessage","El importe debe ser mayor que cero.");return;}
+    const {data:{user},error:userError}=await db.auth.getUser();
+    if(userError||!user){message("cashMessage",userError?.message||"La sesión expiró. Inicia sesión nuevamente.");return;}
+    const {error}=await db.from("cash_movements").insert({store_id:activeStoreId,session_id:cashSessionId,movement_type:$("cashMoveType").value,amount,description:$("cashMoveDescription").value.trim(),created_by:user.id});
     if(error){message("cashMessage",error.message);return;}e.target.reset();message("cashMessage","Movimiento de caja guardado.","success");
   };
   $("closeCashForm").onsubmit=async e=>{
@@ -968,7 +915,9 @@ label{color:#66736a!important;font-size:11px!important;font-weight:750!important
   };
   $("deliveryForm").onsubmit=async e=>{
     e.preventDefault();const c=customersCache.find(x=>x.id===$("deliveryCustomer").value);
-    const {error}=await db.from("deliveries").insert({store_id:activeStoreId,customer_id:c?.id||null,recipient_name:$("deliveryRecipient").value.trim(),phone:$("deliveryPhone").value.trim()||c?.phone||null,address:$("deliveryAddress").value.trim(),delivery_date:$("deliveryDate").value||null,delivery_window:$("deliveryWindow").value.trim()||null,driver_name:$("deliveryDriver").value.trim()||null,freight:Number($("deliveryFreight").value||0),notes:$("deliveryNotes").value.trim()||null});
+    const {data:{user},error:userError}=await db.auth.getUser();
+    if(userError||!user){message("deliveryMessage",userError?.message||"La sesión expiró. Inicia sesión nuevamente.");return;}
+    const {error}=await db.from("deliveries").insert({store_id:activeStoreId,customer_id:c?.id||null,recipient_name:$("deliveryRecipient").value.trim(),phone:$("deliveryPhone").value.trim()||c?.phone||null,address:$("deliveryAddress").value.trim(),delivery_date:$("deliveryDate").value||null,delivery_window:$("deliveryWindow").value.trim()||null,driver_name:$("deliveryDriver").value.trim()||null,freight:Number($("deliveryFreight").value||0),notes:$("deliveryNotes").value.trim()||null,created_by:user.id});
     if(error){message("deliveryMessage",error.message);return;}e.target.reset();message("deliveryMessage","Entrega programada.","success");await loadDeliveries();
   };
   $("deliveryRows").addEventListener("change",async e=>{
@@ -1052,7 +1001,7 @@ label{color:#66736a!important;font-size:11px!important;font-weight:750!important
 
   db.auth.onAuthStateChange((event, session) => {
     if(session?.user) setTimeout(()=>showUser(session.user),0);
-    else if(event==="SIGNED_OUT"){ activeStoreId=null;activeRole=null;allowedViews=new Set(["dashboardView"]);$("appView").classList.add("hidden");$("loginView").classList.remove("hidden"); }
+    else if(event==="SIGNED_OUT"){ activeStoreId=null;activeRole=null;allowedViews=new Set(["dashboardView"]);$("appView").classList.add("hidden"); $("loginView").classList.remove("hidden"); }
   });
 
   db.auth.getSession().then(({data,error})=>{
